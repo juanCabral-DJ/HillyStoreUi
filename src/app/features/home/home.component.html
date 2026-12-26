@@ -35,7 +35,7 @@
   </div>
 
   <div id="visitanos">
-    @defer (on immediate; hydrate on viewport) {
+    @defer (on immediate; hydrate on viewport({ rootMargin: '800px' })) {
       <app-store-location />
     } @placeholder {
       <div class="hs-section-placeholder"></div>

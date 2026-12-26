@@ -108,14 +108,20 @@
       <!-- Columna 2: Mapa Interactivo -->
       <div class="hs-location-map-wrap" pAnimateOnScroll enterClass="hs-enter-scale" [once]="true">
         <div class="hs-map-card">
-          <iframe
-            [src]="mapEmbedUrl()"
-            class="hs-map-iframe"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            title="Mapa de ubicación de HillyStore en Baní"
-            allowfullscreen
-          ></iframe>
+          <!-- Queda detrás: Google avisa que cargó antes de dibujar, y el mapa lo tapa al aparecer -->
+          <p class="hs-map-loading" aria-hidden="true">
+            <i class="pi pi-map-marker"></i>
+            Cargando mapa...
+          </p>
+          @if (showMap()) {
+            <iframe
+              [src]="mapEmbedUrl()"
+              class="hs-map-iframe"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Mapa de ubicación de HillyStore en Baní"
+              allowfullscreen
+            ></iframe>
+          }
 
           <!-- Botón flotante para abrir el mapa en la app del teléfono -->
           <a

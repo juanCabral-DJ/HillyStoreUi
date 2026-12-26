@@ -1,7 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AnimateOnScroll } from 'primeng/animateonscroll';
-import { SettingsService } from '../../../../core/settings';
+import { DEFAULT_STORE_SETTINGS, SettingsService } from '../../../../core/settings';
 import { WhatsappService } from '../../../../core/whatsapp';
 
 @Component({
@@ -21,21 +21,29 @@ export class StoreLocationComponent {
   /** Abierto / Cerrado según el horario de Ajustes */
   readonly storeStatus = this.settingsService.storeStatus;
 
+  private readonly address = computed(
+    () => this.settings().address || DEFAULT_STORE_SETTINGS.address,
+  );
+
+  /** El mapa se crea en el navegador: desde el servidor se cargaría dos veces, al llegar y al hidratar */
+  protected readonly showMap = signal(false);
+
   /** URL del mapa embebido de Google Maps con sanitización segura */
   readonly mapEmbedUrl = computed<SafeResourceUrl>(() => {
-    const rawAddress =
-      this.settings().address || 'Calle 0001, El Llano, Baní, República Dominicana';
-    const query = encodeURIComponent(rawAddress);
-    const url = `https://maps.google.com/maps?q=${query}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+    const query = encodeURIComponent(this.address());
+    const url = `https://www.google.com/maps?q=${query}&z=16&output=embed`;
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   });
 
   /** URL para abrir la ruta en la aplicación de Google Maps / GPS del móvil */
-  readonly directionsUrl = computed(() => {
-    const rawAddress =
-      this.settings().address || 'Calle 0001, El Llano, Baní, República Dominicana';
-    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(rawAddress)}`;
-  });
+  readonly directionsUrl = computed(
+    () =>
+      `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(this.address())}`,
+  );
+
+  constructor() {
+    afterNextRender(() => this.showMap.set(true));
+  }
 
   onAskLocationWhatsApp(): void {
     this.whatsapp.openGeneralInquiry(
