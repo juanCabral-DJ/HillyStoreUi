@@ -10,7 +10,9 @@ import { createProxyMiddleware } from 'http-proxy-middleware';
 import { ServerResponse } from 'node:http';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { environment } from './environments/environment';
 import { API_ORIGIN, parseList } from './server/env';
+import { isAllowedHost, safeErrorHandler, securityHeaders, withCsp } from './server/security';
 import { buildSitemap, getSitemapPaths } from './server/sitemap';
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
@@ -25,18 +27,17 @@ const app = express();
 // 1. Indicar a Express que confíe en el reverse proxy de Render
 app.set('trust proxy', true);
 app.disable('x-powered-by');
+app.use(securityHeaders);
 app.use(compression());
 
 // 2. Permitir el dominio de Render y habilitar trustProxyHeaders en Angular SSR
+const allowedHosts = [
+  'localhost',
+  'hillystoreui.onrender.com',
+  ...parseList(process.env['ALLOWED_HOSTS']),
+];
 const angularApp = new AngularNodeAppEngine({
-  allowedHosts: [
-    'localhost',
-    'localhost:4000',
-    'localhost:4200',
-    'localhost:10000',
-    'hillystoreui.onrender.com',
-    ...parseList(process.env['ALLOWED_HOSTS']),
-  ],
+  allowedHosts,
   trustProxyHeaders: true,
 });
 
@@ -78,6 +79,12 @@ if (API_ORIGIN) {
 const siteUrl = (req: Request) =>
   process.env['SITE_URL']?.replace(/\/+$/, '') || `${req.protocol}://${req.get('host')}`;
 
+// Escriben el dominio en la respuesta: uno falso no debe acabar en ellos
+app.use(['/robots.txt', '/sitemap.xml'], (req, res, next) => {
+  if (process.env['SITE_URL'] || isAllowedHost(req.get('host'), allowedHosts)) next();
+  else res.sendStatus(400);
+});
+
 app.get('/robots.txt', (req, res) => {
   res
     .type('text/plain')
@@ -105,14 +112,21 @@ app.use(
 );
 
 /**
- * Maneja todas las demás peticiones con Angular SSR Engine
+ * Maneja todas las demás peticiones con Angular SSR Engine. En desarrollo no hay política de
+ * contenido: Vite usa scripts en línea y la API está en otro puerto.
  */
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .then(async (response) => {
+      if (!response) return next();
+      const secured = environment.production ? await withCsp(response) : response;
+      return writeResponseToNodeResponse(secured, res);
+    })
     .catch(next);
 });
+
+app.use(safeErrorHandler);
 
 /**
  * Inicia el servidor si es el módulo principal

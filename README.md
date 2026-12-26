@@ -30,6 +30,7 @@ solo habla con un dominio. Se configura con variables de entorno:
 | `API_URL`       | Sí          | Dirección del backend, por ejemplo `https://mi-api.onrender.com`. Sin ella no hay catálogo |
 | `SITE_URL`      | Recomendada | Dirección pública de la tienda; se usa en `robots.txt` y `sitemap.xml`                     |
 | `ALLOWED_HOSTS` | Según host  | Dominios propios permitidos, separados por comas                                           |
+| `NODE_ENV`      | Recomendada | `production` (Render ya la pone)                                                           |
 | `PORT`          | No          | Puerto del servidor (4000 si no se indica)                                                 |
 
 Son variables de ejecución: al cambiarlas basta con reiniciar, no hay que recompilar.

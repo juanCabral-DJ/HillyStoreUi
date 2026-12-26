@@ -53,6 +53,7 @@
     </script>
   </head>
   <body>
-    <app-root></app-root>
+    <!-- El servidor cambia este valor en cada respuesta (src/server/security.ts) -->
+    <app-root ngCspNonce="HS_CSP_NONCE"></app-root>
   </body>
 </html>
