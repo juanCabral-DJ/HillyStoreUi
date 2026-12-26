@@ -1,18 +1,12 @@
-<section class="hs-location-section" id="visitanos">
+<section class="hs-location-section">
   <div class="hs-container">
     <div class="hs-location-grid">
       <!-- Columna 1: Información de la tienda -->
-      <div
-        class="hs-location-info"
-        pAnimateOnScroll
-        enterClass="hs-enter-fade-up"
-        [once]="true"
-      >
+      <div class="hs-location-info" pAnimateOnScroll enterClass="hs-enter-fade-up" [once]="true">
         <span class="hs-location-info__badge">VISÍTANOS EN BANÍ</span>
         <h2 class="hs-location-info__title">Ven a Nuestra Tienda Física</h2>
         <p class="hs-location-info__subtitle">
-          Pruébate las prendas disponibles en stock, retira tus encargos de Shein sin cargos
-          adicionales y recibe atención personalizada en un ambiente boutique.
+          Pruébate la ropa en stock y retira tus encargos de Shein.
         </p>
 
         <!-- Bloque de Dirección y Horarios -->
@@ -37,21 +31,18 @@
             <div class="hs-detail-item__content">
               <div class="hs-status-row">
                 <strong>Horario de Atención</strong>
-                <span
-                  class="hs-live-status"
-                  [class.hs-live-status--open]="storeStatus().isOpen"
-                >
+                <span class="hs-live-status" [class.hs-live-status--open]="storeStatus().isOpen">
                   <span class="hs-status-dot"></span>
                   {{ storeStatus().label }}
                 </span>
               </div>
-              <span>Lunes a Sábado: 9:00 a.m. – 5:00 p.m.</span>
+              <span>Lunes a Sábado: {{ settingsService.hoursRange() }}</span>
               <small class="hs-detail-item__note">{{ storeStatus().sub }}</small>
             </div>
           </div>
 
           <!-- Redes Sociales -->
-          @if (settings().instagramUrl || settings().tiktokUrl) {
+          @if (settings().instagramUrl || settings().tikTokUrl) {
             <div class="hs-detail-item">
               <div class="hs-detail-item__icon">
                 <i class="pi pi-share-alt" aria-hidden="true"></i>
@@ -71,9 +62,9 @@
                       <span>Instagram</span>
                     </a>
                   }
-                  @if (settings().tiktokUrl) {
+                  @if (settings().tikTokUrl) {
                     <a
-                      [href]="settings().tiktokUrl"
+                      [href]="settings().tikTokUrl"
                       target="_blank"
                       rel="noopener noreferrer"
                       class="hs-social-pill"
@@ -115,12 +106,7 @@
       </div>
 
       <!-- Columna 2: Mapa Interactivo -->
-      <div
-        class="hs-location-map-wrap"
-        pAnimateOnScroll
-        enterClass="hs-enter-scale"
-        [once]="true"
-      >
+      <div class="hs-location-map-wrap" pAnimateOnScroll enterClass="hs-enter-scale" [once]="true">
         <div class="hs-map-card">
           <iframe
             [src]="mapEmbedUrl()"

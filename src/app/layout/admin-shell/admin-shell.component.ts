@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -9,7 +8,7 @@ import { AdminNavItem } from '../interface/navitem.interface';
 @Component({
   selector: 'app-admin-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ButtonModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ButtonModule],
   templateUrl: './admin-shell.component.html',
   styleUrl: './admin-shell.component.scss',
 })
@@ -25,6 +24,7 @@ export class AdminShellComponent {
     { label: 'Categorías', icon: 'pi pi-folder', routerLink: '/admin/categorias' },
     { label: 'Ajustes de Tienda', icon: 'pi pi-cog', routerLink: '/admin/ajustes' },
     { label: 'Preguntas Frecuentes', icon: 'pi pi-question-circle', routerLink: '/admin/faqs' },
+    { label: 'Contraseña', icon: 'pi pi-lock', routerLink: '/admin/contrasena' },
   ];
 
   toggleSidebar(): void {

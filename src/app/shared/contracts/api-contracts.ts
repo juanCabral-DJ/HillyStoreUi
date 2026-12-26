@@ -2,7 +2,7 @@
  * Contratos de datos de la API de HillyStore.
  * Convenciones:
  * - JSON en camelCase
- * - Enums como texto ('Mujeres' | 'Hombres' | 'Ninos')
+ * - Enums como texto ('Mujeres' | 'Hombres')
  * - Fechas ISO 8601 en UTC (string)
  * - Horas en formato HH:mm (string)
  * - Precios en RD$ (number)
@@ -59,18 +59,17 @@ export interface UpsertCategoryRequest {
   usesSizes: boolean;
   sortOrder: number;
   isActive: boolean;
-  imageUrl?: string | null;
+  /** Omitido conserva la foto; cadena vacía la quita. */
+  imageUrl?: string;
 }
 
 /** Tarjeta visual de categoría para la portada o navegadores de colección */
 export interface HomeCategoryCard {
   id: string | number;
   title: string;
-  subtitle: string;
   slug: string;
   routeQuery: Record<string, string>;
   imageUrl: string;
-  badge?: string;
 }
 
 /** Ítem informativo de entregas, pagos y garantías */
@@ -79,8 +78,6 @@ export interface DeliveryPaymentFeature {
   icon: string;
   title: string;
   description: string;
-  badge?: string;
-  highlight?: string;
 }
 
 // ==========================================================
@@ -153,15 +150,6 @@ export interface ProductFilterParams {
   pageSize?: number;
 }
 
-/** Estado de filtros en la vista de catálogo público */
-export interface CatalogFilterState {
-  audience?: Audience | 'Todos';
-  categorySlug?: string;
-  size?: string;
-  search?: string;
-  page: number;
-}
-
 export interface UpsertProductSizeInput {
   label: string;
   inStock: boolean;
@@ -185,22 +173,18 @@ export interface UpdateProductAvailabilityRequest {
   isAvailable: boolean;
 }
 
-export interface ReorderProductImagesRequest {
-  imageIds: number[];
-}
-
 // ==========================================================
 // AJUSTES DE LA TIENDA (StoreSettings)
 // ==========================================================
 
 export interface StoreSettingsDto {
   whatsAppNumber: string;
-  address: string; 
+  address: string;
   opensAt: string; // HH:mm
   closesAt: string; // HH:mm
   instagramUrl: string;
   facebookUrl?: string | null;
-  tiktokUrl?: string | null;
+  tikTokUrl?: string | null;
   depositPercentage: number;
   sheinMinDays: number;
   sheinMaxDays: number;
@@ -234,7 +218,9 @@ export interface UpsertFaqRequest {
 export interface SheinFormItem {
   id: string;
   link: string;
+  /** Vacía hasta que se elige en la lista */
   size: string;
+  quantity: number;
   notes?: string;
 }
 
@@ -245,6 +231,11 @@ export interface SheinFormItem {
 export interface AuthLoginRequest {
   email: string;
   password: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface AdminUserDto {

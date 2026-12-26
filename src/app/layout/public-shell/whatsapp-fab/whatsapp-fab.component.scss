@@ -1,19 +1,35 @@
-  :host {
-      position: fixed;
-      right: 1.25rem;
-      right: calc(1.25rem + env(safe-area-inset-right, 0px));
-      bottom: 1.25rem;
-      bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-      z-index: 9999;
-      display: inline-flex;
-    }
+:host {
+  position: fixed;
+  right: calc(1.25rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 90; // por debajo del menú y de los diálogos
+}
 
-    :host ::ng-deep .p-button {
-      width: 3.5rem !important;
-      height: 3.5rem !important;
-      box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.5) !important;
-    }
+.fab {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: var(--hs-wa);
+  color: var(--hs-wa-ink);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
 
-    :host ::ng-deep .p-button .pi {
-      font-size: 1.5rem !important;
+  transition: transform 0.2s ease;
+
+  @media (max-width: 767px) {
+    &--tucked:not(:focus-visible) {
+      transform: translateY(6rem);
     }
+  }
+
+  &:hover {
+    background: var(--hs-wa-hover);
+  }
+
+  .pi {
+    font-size: 1.6rem;
+  }
+}

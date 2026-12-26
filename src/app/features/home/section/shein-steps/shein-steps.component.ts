@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AnimateOnScroll } from 'primeng/animateonscroll';
 import { SettingsService, WhatsappService } from '../../../../core';
+import { DeliveryPaymentFeature } from '../../../../shared/contracts';
 
 @Component({
   selector: 'app-shein-steps',
@@ -15,34 +16,58 @@ export class SheinStepsComponent {
   protected readonly settings = this.settingsService.settings;
   private readonly whatsapp = inject(WhatsappService);
 
-  protected readonly steps = [
+  protected readonly steps = computed(() => [
     {
       num: '01',
       title: 'Elige en Shein',
-      desc: 'Entra a la web o app de Shein, busca la ropa o accesorios que te gusten y copia sus enlaces con tus tallas.',
-      icon: '👗',
+      desc: 'Busca lo que te guste y copia el enlace de cada prenda.',
+      icon: 'pi pi-search',
     },
     {
       num: '02',
       title: 'Envíanos tus links',
-      desc: 'Pega tus enlaces en nuestro formulario o envíalos directo a nuestro WhatsApp para cotizarte en pesos dominicanos (RD$).',
-      icon: '💬',
+      desc: 'Con el formulario o por WhatsApp. Te cotizamos en pesos (RD$).',
+      icon: 'pi pi-comments',
     },
     {
       num: '03',
-      title: 'Reserva con el 50%',
-      desc: 'Pagas la mitad del pedido por transferencia o en efectivo en nuestro local de Baní y de inmediato ordenamos tu paquete.',
-      icon: '💳',
+      title: `Reserva con el ${this.settings().depositPercentage}%`,
+      desc: 'Por transferencia o en efectivo en la tienda, y ordenamos tu paquete.',
+      icon: 'pi pi-wallet',
     },
     {
       num: '04',
       title: 'Recibe y paga el resto',
-      desc: 'Tu pedido llega a Baní en el plazo acordado. Pagas el 50% restante al retirar en tienda o al recibirlo en tu puerta.',
-      icon: '📦',
+      desc: 'Al retirarlo en la tienda o al recibirlo en tu puerta.',
+      icon: 'pi pi-box',
+    },
+  ]);
+
+  // El anticipo y los plazos ya se explican en los pasos; dirección y horario, en Visítanos
+  protected readonly delivery: DeliveryPaymentFeature[] = [
+    {
+      id: 'pagos',
+      icon: 'pi pi-wallet',
+      title: 'Efectivo o transferencia',
+      description: 'Banreservas, Banco Popular o BHD, siempre en pesos.',
+    },
+    {
+      id: 'retiro',
+      icon: 'pi pi-shop',
+      title: 'Retiro gratis en la tienda',
+      description: 'Pruébate la ropa o recoge tu paquete sin costo.',
+    },
+    {
+      id: 'envio',
+      icon: 'pi pi-truck',
+      title: 'Envío a domicilio en Baní',
+      description: 'A tu casa o trabajo. Lo que está en stock, el mismo día.',
     },
   ];
 
-  protected onConsultWhatsApp(): void {
-    this.whatsapp.openGeneralInquiry('¡Hola HillyStore! Tengo una duda sobre cómo hacer pedidos por encargo de Shein.');
+  protected onConsultPayment(): void {
+    this.whatsapp.openGeneralInquiry(
+      '¡Hola HillyStore! Me gustaría consultar los números de cuenta para transferencias y detalles de entregas en Baní.',
+    );
   }
 }

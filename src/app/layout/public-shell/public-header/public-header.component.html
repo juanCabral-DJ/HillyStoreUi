@@ -1,8 +1,8 @@
-<p-toolbar class="hs-header">
-  <div class="header hs-header__inner w-full mx-2">
+<header class="hs-header">
+  <div class="hs-container hs-header__inner">
     <!-- Marca / Logo -->
-    <a routerLink="/" class="hs-brand" aria-label="HillyStore Inicio">
-      <span class="hs-brand__text text-3xl">Hilly<span>Store</span></span>
+    <a routerLink="/" class="hs-brand" aria-label="HillyStore, ir al inicio">
+      <span class="hs-brand__text">Hilly<span>Store</span></span>
     </a>
 
     <!-- Navegación de escritorio -->
@@ -12,7 +12,8 @@
           [routerLink]="item.routerLink"
           [fragment]="item.fragment"
           routerLinkActive="hs-nav-link--active"
-          [routerLinkActiveOptions]="{ exact: item.routerLink === '/' }"
+          [routerLinkActiveOptions]="item.fragment ? fragmentMatch : pageMatch"
+          ariaCurrentWhenActive="page"
           class="hs-nav-link"
           [class.hs-nav-link--priority]="item.priority"
         >
@@ -26,26 +27,29 @@
 
     <!-- Acciones derechas: Tema claro/oscuro + Botón menú móvil -->
     <div class="hs-header__actions">
-      <div class="hs-theme-switch " title="Cambiar modo claro/oscuro">
-        <p-button
-          [icon]="theme.isDark() ? 'pi pi-moon' : 'pi pi-sun'"
-          (onClick)="theme.toggle()"
-          ariaLabel="Alternar modo oscuro"
-        />
-      </div>
-
-      <p-button
-        styleClass="hs-mobile-trigger"
-        [text]="true"
-        [rounded]="true"
-        (onClick)="drawerVisible.set(true)"
-        ariaLabel="Abrir menú de navegación"
+      <button
+        type="button"
+        class="hs-icon-btn"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        [title]="theme.isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
       >
-        <span class="hs-mobile-trigger__icon" aria-hidden="true">☰</span>
-      </p-button>
+        <i [class]="theme.isDark() ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
+      </button>
+
+      <button
+        type="button"
+        class="hs-icon-btn hs-mobile-trigger"
+        (click)="drawerVisible.set(true)"
+        aria-label="Abrir menú de navegación"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="drawerVisible()"
+      >
+        <i class="pi pi-bars" aria-hidden="true"></i>
+      </button>
     </div>
   </div>
-</p-toolbar>
+</header>
 
 <!-- Panel lateral para celular (PrimeNG Drawer) -->
 <p-drawer
@@ -65,7 +69,7 @@
       >
         <span>{{ item.label }}</span>
         @if (item.priority) {
-          <span class="hs-priority-pill">50% anticipo</span>
+          <span class="hs-priority-pill">{{ settingsService.depositPercentage() }}% anticipo</span>
         }
       </a>
     }

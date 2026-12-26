@@ -1,5 +1,5 @@
 import { EnvironmentProviders, inject, makeEnvironmentProviders } from '@angular/core';
-import { AUTH_TOKEN_PROVIDER } from '../api';
+import { AUTH_TOKEN_PROVIDER, SESSION_EXPIRED_HANDLER } from '../api';
 import { AuthService } from './auth.service';
 
 /**
@@ -13,6 +13,13 @@ export function provideAuth(): EnvironmentProviders {
       useFactory: () => {
         const auth = inject(AuthService);
         return () => auth.token();
+      },
+    },
+    {
+      provide: SESSION_EXPIRED_HANDLER,
+      useFactory: () => {
+        const auth = inject(AuthService);
+        return () => auth.expireSession();
       },
     },
   ]);

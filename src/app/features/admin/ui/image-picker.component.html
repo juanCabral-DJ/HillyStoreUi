@@ -1,0 +1,50 @@
+<div class="hs-file-upload-card">
+  @if (preview(); as url) {
+    <div class="hs-preview-row">
+      <div class="hs-preview-thumb-wrap">
+        <img [src]="url" alt="Vista previa" class="hs-preview-thumb" hsImgFallback />
+        <button
+          type="button"
+          class="hs-btn-remove-thumb"
+          (click)="clear()"
+          title="Quitar foto"
+          aria-label="Quitar foto"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="hs-preview-info">
+        @if (file(); as file) {
+          <strong class="hs-preview-name">{{ file.name }}</strong>
+          <span class="hs-preview-sub">
+            {{ file.size / 1024 | number: '1.0-0' }} KB · Se subirá al guardar
+          </span>
+        } @else {
+          <strong class="hs-preview-name">Foto actual</strong>
+        }
+        <label class="hs-btn-file-change">
+          <i class="pi pi-sync" aria-hidden="true"></i>
+          <span>Cambiar foto</span>
+          <input type="file" [accept]="accept" (change)="onFileSelected($event)" />
+        </label>
+      </div>
+    </div>
+  } @else {
+    <div class="hs-upload-dropzone">
+      <i class="pi pi-camera hs-upload-icon" aria-hidden="true"></i>
+      <div class="hs-upload-text">
+        <strong>{{ removed() ? 'La foto se quitará al guardar' : 'Elige una foto' }}</strong>
+        <span>JPG, PNG o WebP (máx. {{ maxMb }} MB)</span>
+      </div>
+      <label class="hs-btn-browse">
+        <i class="pi pi-upload" aria-hidden="true"></i>
+        <span>Buscar foto</span>
+        <input type="file" [accept]="accept" (change)="onFileSelected($event)" />
+      </label>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="hs-picker-error" role="alert">{{ error() }}</p>
+  }
+</div>

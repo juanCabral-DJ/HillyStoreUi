@@ -5,8 +5,17 @@
         <span class="hs-brand-text">Hilly<span>Store</span></span>
       </a>
       <span class="hs-login-badge">Acceso Administrativo</span>
-      <p class="hs-login-hint">Ingresa tus credenciales para gestionar el catálogo y ajustes de la tienda en Baní.</p>
+      <p class="hs-login-hint">
+        Ingresa tus credenciales para gestionar el catálogo y ajustes de la tienda en Baní.
+      </p>
     </div>
+
+    @if (sessionExpired()) {
+      <div class="hs-login-error" role="status">
+        <i class="pi pi-clock" aria-hidden="true"></i>
+        <span>Tu sesión expiró. Vuelve a entrar para continuar.</span>
+      </div>
+    }
 
     @if (errorMessage()) {
       <div class="hs-login-error" role="alert">
@@ -61,11 +70,7 @@
       </div>
 
       <!-- Submit button -->
-      <button
-        type="submit"
-        class="hs-login-submit"
-        [disabled]="isLoading()"
-      >
+      <button type="submit" class="hs-login-submit" [disabled]="isLoading()">
         @if (isLoading()) {
           <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
           <span>Iniciando sesión...</span>

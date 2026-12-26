@@ -3,6 +3,59 @@
    ========================================================== */
 @use 'tailwindcss';
 @use 'primeicons/primeicons.css';
+@use '@fontsource-variable/inter/wght.css';
+
+/* ==========================================================
+   Tokens de la tienda. El rosa de marca es siempre --p-primary-color con
+   --p-primary-contrast-color encima: ambos cambian solos en modo oscuro.
+   ========================================================== */
+:root {
+  /* Títulos de la tienda: serif del sistema, sin descargar otra fuente */
+  --hs-font-display: Georgia, 'Noto Serif', 'Times New Roman', serif;
+  --hs-surface: var(--p-surface-0);
+  --hs-surface-muted: var(--p-surface-50);
+  --hs-border: var(--p-surface-200);
+  --hs-border-strong: var(--p-surface-300);
+  --hs-text: var(--p-surface-900);
+  --hs-text-soft: var(--p-surface-600);
+  --hs-text-muted: var(--p-surface-600);
+  --hs-primary-soft: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
+  --hs-danger: #b91c1c;
+  --hs-danger-soft: #fef2f2;
+  --hs-danger-line: #fecaca;
+  --hs-warn: #854d0e;
+  --hs-warn-soft: #fffbeb;
+  --hs-warn-line: #fde68a;
+  --hs-success: #166534;
+  --hs-success-soft: #f0fdf4;
+  --hs-success-line: #bbf7d0;
+  --hs-link: #1d4ed8;
+  --hs-link-soft: #eff6ff;
+  --hs-wa: #25d366;
+  --hs-wa-hover: #20bd5a;
+  --hs-wa-ink: #052e16;
+}
+
+html.app-dark {
+  --hs-surface: #1f151e;
+  --hs-surface-muted: #291a27;
+  --hs-border: rgba(255, 255, 255, 0.1);
+  --hs-border-strong: rgba(255, 255, 255, 0.22);
+  --hs-text: var(--p-surface-50);
+  --hs-text-soft: var(--p-surface-200);
+  --hs-text-muted: var(--p-surface-300);
+  --hs-danger: #fca5a5;
+  --hs-danger-soft: rgba(239, 68, 68, 0.15);
+  --hs-danger-line: rgba(239, 68, 68, 0.4);
+  --hs-warn: #fcd34d;
+  --hs-warn-soft: rgba(245, 158, 11, 0.12);
+  --hs-warn-line: rgba(245, 158, 11, 0.35);
+  --hs-success: #86efac;
+  --hs-success-soft: rgba(34, 197, 94, 0.15);
+  --hs-success-line: rgba(34, 197, 94, 0.4);
+  --hs-link: #93c5fd;
+  --hs-link-soft: rgba(59, 130, 246, 0.15);
+}
 
 *,
 *::before,
@@ -13,7 +66,7 @@
 html {
   scroll-behavior: smooth;
   font-family:
-    'Inter',
+    'Inter Variable',
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
@@ -46,6 +99,111 @@ a {
   text-decoration: none;
 }
 
+:focus-visible {
+  outline: 3px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+/* Primer elemento al navegar con teclado: salta el menú */
+.hs-skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+/* Botón de pedido por WhatsApp (tarjetas) */
+.hs-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--hs-wa);
+  color: var(--hs-wa-ink);
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--hs-wa-hover);
+  }
+}
+
+/* Botón redondeado de marca para estados vacíos y avisos */
+.hs-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--p-primary-color);
+  border-radius: 9999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+
+  &--ghost {
+    background: transparent;
+    color: var(--p-primary-color);
+  }
+}
+
+/* Etiquetas sobre fotos: fondo claro fijo para leerse sobre cualquier imagen */
+.hs-tag {
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.94);
+  color: #3f313a;
+
+  &--stock {
+    color: #065f46;
+  }
+}
+
+/* La ficha y el pedido de Shein tienen su propia barra fija en pantallas pequeñas */
+@media (max-width: 1023px) {
+  body:has(.hs-buy-bar, .hs-send-bar) {
+    app-whatsapp-fab {
+      display: none;
+    }
+
+    .hs-footer {
+      padding-bottom: 7rem;
+    }
+  }
+}
+
+/* Botones de PrimeNG (diálogos y paginación del panel): tamaño cómodo para el dedo */
+.p-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.p-toast {
+  max-width: calc(100vw - 2rem);
+}
+
 img {
   max-width: 100%;
   display: block;
@@ -59,13 +217,7 @@ img {
 /* Contenedor centrado mobile-first */
 .hs-container {
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 1rem;
-}
-
-.hs-container .header {
-  width: 100%;
+  max-width: 80rem;
   margin-inline: auto;
   padding-inline: 1rem;
 }
@@ -138,7 +290,7 @@ img {
 }
 
 /* En dispositivos móviles (pantallas pequeñas), asegurar visibilidad inmediata de headers y componentes sin depender de scroll o animaciones */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   [pAnimateOnScroll] {
     opacity: 1 !important;
   }

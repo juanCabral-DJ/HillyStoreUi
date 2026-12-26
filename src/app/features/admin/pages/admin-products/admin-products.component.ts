@@ -1,436 +1,393 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ApiClient } from '../../../../core/api';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import {
+  Observable,
+  concat,
+  debounceTime,
+  defaultIfEmpty,
+  distinctUntilChanged,
+  finalize,
+  last,
+  map,
+  switchMap,
+  tap,
+} from 'rxjs';
+import { ApiClient, getApiErrorMessage } from '../../../../core/api';
+import { NotifyService } from '../../../../core/notify';
 import { SeoService } from '../../../../core/seo';
 import {
   AdminProductDto,
   Audience,
-  CategoryDto,
   CreateProductRequest,
+  PaginatedResponse,
+  ProductFilterParams,
   UpsertProductSizeInput,
 } from '../../../../shared/contracts';
+import {
+  ConfirmDialogComponent,
+  ImgFallbackDirective,
+  LoadErrorComponent,
+  PRODUCT_PLACEHOLDER,
+} from '../../../../shared/ui';
+import {
+  LoadState,
+  MAX_SIZE_LENGTH,
+  STANDARD_SIZES,
+  createLoadable,
+  normalizeSize,
+} from '../../../../shared/utils';
+import { ImagePickerComponent } from '../../ui/image-picker.component';
 
-const DEFAULT_SIZES: string[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '30', '32', '34'];
+const PAGE_SIZE = 24;
+const SEARCH_DEBOUNCE_MS = 300;
+// Límites del backend
+const MAX_PRICE = 99_999_999.99;
+const MAX_NAME = 180;
+const DEFAULT_SIZES = ['S', 'M', 'L'];
+
+type AdminPage = PaginatedResponse<AdminProductDto>;
+type AvailabilityFilter = 'Todas' | 'Disponibles' | 'Agotadas';
 
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    DecimalPipe,
+    FormsModule,
+    ButtonModule,
+    DialogModule,
+    ConfirmDialogComponent,
+    ImagePickerComponent,
+    ImgFallbackDirective,
+    LoadErrorComponent,
+  ],
   templateUrl: './admin-products.component.html',
   styleUrl: './admin-products.component.scss',
 })
-export class AdminProductsComponent implements OnInit {
+export class AdminProductsComponent {
   private readonly api = inject(ApiClient);
-  private readonly seo = inject(SeoService);
+  private readonly notify = inject(NotifyService);
 
-  readonly products = signal<AdminProductDto[]>([]);
-  readonly categories = signal<CategoryDto[]>([]);
-  readonly loading = signal<boolean>(false);
-  readonly successMessage = signal<string | null>(null);
-  readonly errorMessage = signal<string | null>(null);
-
-  // Filtros
-  readonly searchFilter = signal<string>('');
+  // Filtros: los aplica el servidor para abarcar todo el inventario, no solo la página actual
+  readonly searchFilter = signal('');
   readonly audienceFilter = signal<'Todas' | Audience>('Todas');
-  readonly availabilityFilter = signal<'Todas' | 'Disponibles' | 'Agotadas'>('Todas');
-
-  // Modal Crear / Editar
-  readonly isModalOpen = signal<boolean>(false);
-  readonly editingProductId = signal<number | null>(null);
-  readonly formName = signal<string>('');
-  readonly formDescription = signal<string>('');
-  readonly formPrice = signal<number>(1500);
-  readonly formAudience = signal<Audience>('Mujeres');
-  readonly formCategoryId = signal<number>(1);
-  readonly formIsAvailable = signal<boolean>(true);
-  readonly formIsFeatured = signal<boolean>(false);
-  readonly formImageUrl = signal<string>('');
-  readonly formSizes = signal<UpsertProductSizeInput[]>([]);
-  readonly selectedFile = signal<File | null>(null);
-  readonly previewImageUrl = signal<string>('');
-  readonly isUploading = signal<boolean>(false);
-
-  // Tallas disponibles para selección
-  readonly standardSizes = DEFAULT_SIZES;
-
-  readonly categoryUsesSizes = computed(() => {
-    const catId = Number(this.formCategoryId());
-    const cat = this.categories().find((c) => c.id === catId);
-    return cat ? cat.usesSizes : true;
+  readonly availabilityFilter = signal<AvailabilityFilter>('Todas');
+  private readonly search = toSignal(
+    toObservable(this.searchFilter).pipe(
+      debounceTime(SEARCH_DEBOUNCE_MS),
+      map((text) => text.trim()),
+      distinctUntilChanged(),
+    ),
+    { initialValue: '' },
+  );
+  /** Vuelve a 1 al cambiar cualquier filtro */
+  readonly pageNumber = linkedSignal({
+    source: () => [this.search(), this.audienceFilter(), this.availabilityFilter()],
+    computation: () => 1,
+  });
+  private readonly filters = computed<ProductFilterParams>(() => {
+    const audience = this.audienceFilter();
+    const availability = this.availabilityFilter();
+    return {
+      page: this.pageNumber(),
+      pageSize: PAGE_SIZE,
+      search: this.search() || undefined,
+      audience: audience === 'Todas' ? undefined : audience,
+      isAvailable: availability === 'Todas' ? undefined : availability === 'Disponibles',
+    };
   });
 
-  // Modal Confirmar Borrado
-  readonly isDeleteConfirmOpen = signal<boolean>(false);
-  readonly productToDelete = signal<AdminProductDto | null>(null);
+  protected readonly list = createLoadable(
+    (filters) => this.api.getAdminProducts(filters),
+    toObservable(this.filters),
+  );
+  /** Conserva la última página mientras llega la siguiente para que la tabla no parpadee */
+  readonly page = linkedSignal<LoadState<AdminPage>, AdminPage | null>({
+    source: this.list.state,
+    computation: (state, previous) =>
+      state.status === 'ready' ? state.data : (previous?.value ?? null),
+  });
 
-  ngOnInit(): void {
-    this.seo.setPageSeo({
+  private readonly categoriesLoad = createLoadable(() => this.api.getAdminCategories());
+  readonly categories = computed(() => {
+    const state = this.categoriesLoad.state();
+    return state.status === 'ready' ? state.data : [];
+  });
+
+  // Formulario Crear / Editar
+  readonly isModalOpen = signal(false);
+  readonly saving = signal(false);
+  readonly formError = signal<string | null>(null);
+  readonly editing = signal<AdminProductDto | null>(null);
+  readonly formName = signal('');
+  readonly formDescription = signal('');
+  readonly formPrice = signal<number | null>(null);
+  readonly formAudience = signal<Audience>('Mujeres');
+  readonly formCategoryId = signal<number | null>(null);
+  readonly formIsAvailable = signal(true);
+  readonly formIsFeatured = signal(false);
+  readonly formSizes = signal<UpsertProductSizeInput[]>([]);
+  readonly formFile = signal<File | null>(null);
+  /** Fotos marcadas para borrar y foto elegida como principal; se aplican al guardar */
+  readonly removedImageIds = signal<readonly number[]>([]);
+  readonly primaryImageId = signal<number | null>(null);
+  readonly customSize = signal('');
+
+  protected readonly gallery = computed(() =>
+    (this.editing()?.images ?? []).filter((img) => !this.removedImageIds().includes(img.id)),
+  );
+  /** Principal tras guardar: la elegida; si no, la foto nueva; si no, la primera que queda */
+  protected readonly mainImageId = computed(
+    () => this.primaryImageId() ?? (this.formFile() ? null : (this.gallery()[0]?.id ?? null)),
+  );
+  /** Las habituales más las que ya tenga la prenda, para poder quitarlas */
+  protected readonly sizeOptions = computed(() => [
+    ...new Set([...STANDARD_SIZES, ...this.formSizes().map((s) => s.label)]),
+  ]);
+  protected readonly maxSizeLength = MAX_SIZE_LENGTH;
+  protected readonly maxName = MAX_NAME;
+  protected readonly placeholder = PRODUCT_PLACEHOLDER;
+  protected readonly categoryUsesSizes = computed(
+    () => this.categories().find((c) => c.id === this.formCategoryId())?.usesSizes ?? true,
+  );
+
+  // Cambios en curso
+  protected readonly togglingId = signal<number | null>(null);
+  readonly toDelete = signal<AdminProductDto | null>(null);
+  protected readonly deleting = signal(false);
+
+  constructor() {
+    inject(SeoService).setPageSeo({
       title: 'Gestión de Prendas · Panel Admin | HillyStore',
-      description: 'Administración de inventario y prendas de HillyStore Baní.',
-      canonicalPath: '/admin/productos',
-    });
-    this.loadCategories();
-    this.loadProducts();
-  }
-
-  getSizeLabels(p: AdminProductDto): string {
-    return p.sizes && p.sizes.length > 0 ? p.sizes.map((s) => s.label).join(', ') : 'Talla única';
-  }
-
-  loadProducts(): void {
-    this.loading.set(true);
-    this.api.getAdminProducts().subscribe({
-      next: (res) => {
-        if (res && res.items && res.items.length > 0) {
-          this.products.set(res.items);
-        }
-        this.loading.set(false);
-      },
-      error: () => {
-        // Mantiene la lista local si el backend no responde
-        this.loading.set(false);
-      },
+      noIndex: true,
     });
   }
 
-  loadCategories(): void {
-    this.api.getAdminCategories().subscribe({
-      next: (cats) => {
-        if (cats && cats.length > 0) {
-          this.categories.set(cats);
-        }
-      },
-      error: () => {
-        this.categories.set([
-          { id: 1, name: 'Vestidos', slug: 'vestidos', usesSizes: true, sortOrder: 1, isActive: true },
-          { id: 2, name: 'Camisas', slug: 'camisas', usesSizes: true, sortOrder: 2, isActive: true },
-          { id: 3, name: 'Tops & Blusas', slug: 'tops-y-blusas', usesSizes: true, sortOrder: 3, isActive: true },
-          { id: 4, name: 'Polos & T-Shirts', slug: 'polos-y-t-shirts', usesSizes: true, sortOrder: 4, isActive: true },
-          { id: 5, name: 'Pantalones & Jeans', slug: 'pantalones-y-jeans', usesSizes: true, sortOrder: 5, isActive: true },
-        ]);
-      },
-    });
-  }
-
-  filteredProducts(): AdminProductDto[] {
-    const search = this.searchFilter().trim().toLowerCase();
-    const aud = this.audienceFilter();
-    const avail = this.availabilityFilter();
-
-    return this.products().filter((p) => {
-      const matchSearch = !search || p.name.toLowerCase().includes(search) || p.slug.toLowerCase().includes(search);
-      const matchAudience = aud === 'Todas' || p.audience === aud;
-      const matchAvail =
-        avail === 'Todas' ||
-        (avail === 'Disponibles' && p.isAvailable) ||
-        (avail === 'Agotadas' && !p.isAvailable);
-
-      return matchSearch && matchAudience && matchAvail;
-    });
+  protected getSizeLabels(product: AdminProductDto): string {
+    return product.sizes.map((s) => s.label).join(', ') || 'Talla única';
   }
 
   openCreateModal(): void {
-    this.editingProductId.set(null);
+    const category = this.categories()[0];
+    if (!category) {
+      this.categoriesLoad.reload();
+      this.notify.warn(
+        'Falta una categoría',
+        'Crea una categoría antes de agregar prendas. Si ya tienes, espera un momento y vuelve a intentarlo.',
+      );
+      return;
+    }
+    this.editing.set(null);
     this.formName.set('');
     this.formDescription.set('');
-    this.formPrice.set(1500);
+    this.formPrice.set(null);
     this.formAudience.set('Mujeres');
-    const firstCatObj = this.categories()[0];
-    const firstCat = firstCatObj?.id ?? 1;
-    this.formCategoryId.set(firstCat);
     this.formIsAvailable.set(true);
     this.formIsFeatured.set(false);
-    this.formImageUrl.set('');
-    this.selectedFile.set(null);
-    this.previewImageUrl.set('');
+    this.formSizes.set([]);
+    this.onCategoryChange(category.id);
+    this.openModal();
+  }
 
-    if (firstCatObj && !firstCatObj.usesSizes) {
-      this.formSizes.set([]);
-    } else {
-      this.formSizes.set([
-        { label: 'S', inStock: true },
-        { label: 'M', inStock: true },
-        { label: 'L', inStock: true },
-      ]);
-    }
+  openEditModal(product: AdminProductDto): void {
+    this.editing.set(product);
+    this.formName.set(product.name);
+    this.formDescription.set(product.description ?? '');
+    this.formPrice.set(product.price);
+    this.formAudience.set(product.audience);
+    this.formCategoryId.set(product.categoryId);
+    this.formIsAvailable.set(product.isAvailable);
+    this.formIsFeatured.set(product.isFeatured);
+    this.formSizes.set(product.sizes.map(({ label, inStock }) => ({ label, inStock })));
+    this.openModal();
+  }
+
+  private openModal(): void {
+    this.formFile.set(null);
+    this.removedImageIds.set([]);
+    this.primaryImageId.set(null);
+    this.customSize.set('');
+    this.formError.set(null);
     this.isModalOpen.set(true);
-  }
-
-  openEditModal(p: AdminProductDto): void {
-    this.editingProductId.set(p.id);
-    this.formName.set(p.name);
-    this.formDescription.set(p.description || '');
-    this.formPrice.set(p.price);
-    this.formAudience.set(p.audience);
-    this.formCategoryId.set(p.categoryId);
-    this.formIsAvailable.set(p.isAvailable);
-    this.formIsFeatured.set(p.isFeatured);
-
-    const initialImg = p.images && p.images[0]?.url ? p.images[0].url : ((p as any).primaryImageUrl || '');
-    this.formImageUrl.set(initialImg);
-    this.previewImageUrl.set(initialImg);
-    this.selectedFile.set(null);
-
-    const cat = this.categories().find((c) => c.id === p.categoryId);
-    const usesSizes = cat ? cat.usesSizes : ((p as any).usesSizes ?? true);
-
-    if (!usesSizes) {
-      this.formSizes.set([]);
-    } else {
-      const sizes = (p.sizes || []).map((s) => ({ label: s.label, inStock: s.inStock }));
-      if (sizes.length === 0 && (p as any).availableSizes) {
-        const avail = ((p as any).availableSizes as string[]) || [];
-        avail.forEach((lbl) => sizes.push({ label: lbl, inStock: true }));
-      }
-      this.formSizes.set(sizes);
-    }
-    this.isModalOpen.set(true);
-
-    // Obtener detalles completos de la prenda desde el backend (por si la lista resumida no trajo todas las tallas o fotos)
-    this.api.getAdminProductById(p.id).subscribe({
-      next: (full) => {
-        if (full && this.editingProductId() === p.id) {
-          this.formName.set(full.name);
-          this.formDescription.set(full.description || '');
-          this.formPrice.set(full.price);
-          this.formAudience.set(full.audience);
-          this.formCategoryId.set(full.categoryId);
-          this.formIsAvailable.set(full.isAvailable);
-          this.formIsFeatured.set(full.isFeatured);
-          if (full.images && full.images.length > 0 && !this.selectedFile()) {
-            this.formImageUrl.set(full.images[0].url);
-            this.previewImageUrl.set(full.images[0].url);
-          }
-          const fullCat = this.categories().find((c) => c.id === full.categoryId);
-          const fullUsesSizes = fullCat ? fullCat.usesSizes : (full.usesSizes ?? true);
-          if (!fullUsesSizes) {
-            this.formSizes.set([]);
-          } else if (full.sizes && full.sizes.length > 0) {
-            this.formSizes.set(full.sizes.map((s) => ({ label: s.label, inStock: s.inStock })));
-          }
-        }
-      },
-      error: () => {
-        // En caso de fallo de red, se mantienen los valores ya cargados desde la fila
-      },
-    });
-  }
-
-  onCategoryChange(catId: any): void {
-    const id = Number(catId);
-    this.formCategoryId.set(id);
-    const cat = this.categories().find((c) => c.id === id);
-    if (cat && !cat.usesSizes) {
-      this.formSizes.set([]);
-    } else if (this.formSizes().length === 0) {
-      this.formSizes.set([
-        { label: 'S', inStock: true },
-        { label: 'M', inStock: true },
-        { label: 'L', inStock: true },
-      ]);
-    }
-  }
-
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      if (file.size > 5 * 1024 * 1024) {
-        this.notify('La foto no debe superar los 5 MB.');
-        return;
-      }
-      this.selectedFile.set(file);
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.previewImageUrl.set(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  clearSelectedFile(): void {
-    this.selectedFile.set(null);
-    this.previewImageUrl.set('');
-    this.formImageUrl.set('');
-  }
-
-  toggleModalAvailability(): void {
-    this.formIsAvailable.update((v) => !v);
   }
 
   closeModal(): void {
-    this.isModalOpen.set(false);
+    if (!this.saving()) this.isModalOpen.set(false);
   }
 
-  toggleSize(sizeLabel: string): void {
-    const current = this.formSizes();
-    const existing = current.find((s) => s.label === sizeLabel);
-    if (existing) {
-      this.formSizes.set(current.filter((s) => s.label !== sizeLabel));
-    } else {
-      this.formSizes.set([...current, { label: sizeLabel, inStock: true }]);
+  onCategoryChange(id: number): void {
+    this.formCategoryId.set(id);
+    if (this.categoryUsesSizes() && this.formSizes().length === 0) {
+      this.formSizes.set(DEFAULT_SIZES.map((label) => ({ label, inStock: true })));
     }
   }
 
-  isSizeSelected(sizeLabel: string): boolean {
-    return this.formSizes().some((s) => s.label === sizeLabel);
+  protected isSizeSelected(label: string): boolean {
+    return this.formSizes().some((s) => s.label === label);
   }
 
-  toggleSizeStock(sizeLabel: string): void {
-    this.formSizes.update((list) =>
-      list.map((s) => (s.label === sizeLabel ? { ...s, inStock: !s.inStock } : s))
+  protected toggleSize(label: string): void {
+    this.formSizes.update((sizes) =>
+      sizes.some((s) => s.label === label)
+        ? sizes.filter((s) => s.label !== label)
+        : [...sizes, { label, inStock: true }],
+    );
+  }
+
+  addCustomSize(): void {
+    const label = normalizeSize(this.customSize());
+    if (label && !this.isSizeSelected(label)) this.toggleSize(label);
+    this.customSize.set('');
+  }
+
+  removeImage(id: number): void {
+    this.removedImageIds.update((ids) => [...ids, id]);
+    if (this.primaryImageId() === id) this.primaryImageId.set(null);
+  }
+
+  protected toggleSizeStock(label: string): void {
+    this.formSizes.update((sizes) =>
+      sizes.map((s) => (s.label === label ? { ...s, inStock: !s.inStock } : s)),
     );
   }
 
   saveProduct(): void {
-    const name = this.formName().trim();
-    if (!name) return;
+    if (this.saving()) return; // doble clic
+    const payload = this.buildPayload();
+    if (!payload) return;
 
-    const usesSizes = this.categoryUsesSizes();
-    const payload: CreateProductRequest = {
+    const editing = this.editing();
+    this.formError.set(null);
+    this.saving.set(true);
+
+    const save$ = editing
+      ? this.api.updateProduct(editing.id, payload)
+      : this.api.createProduct(payload);
+
+    let saved: AdminProductDto | null = null;
+    const pendingIds = this.removedImageIds();
+    save$
+      .pipe(
+        switchMap((product) => {
+          saved = product;
+          return this.syncImages(product);
+        }),
+        finalize(() => this.saving.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.isModalOpen.set(false);
+          this.notify.success(editing ? 'Prenda actualizada' : 'Prenda creada');
+          this.list.reload();
+        },
+        error: (error: unknown) => {
+          const reason = getApiErrorMessage(error, 'Revisa tu conexión e inténtalo de nuevo.');
+          if (saved) {
+            const deletedIds = pendingIds.filter((id) => !this.removedImageIds().includes(id));
+            // Los datos ya se guardaron: el siguiente intento edita, no crea otra prenda
+            this.editing.set(this.withoutDeleted(saved, deletedIds));
+            this.formError.set(`La prenda se guardó, pero fallaron las fotos. ${reason}`);
+            this.list.reload();
+          } else {
+            this.formError.set(`No se guardó la prenda. ${reason}`);
+          }
+        },
+      });
+  }
+
+  /** Valida el formulario; si algo falta deja el motivo en `formError` y devuelve null */
+  private buildPayload(): CreateProductRequest | null {
+    const name = this.formName().trim();
+    const price = this.formPrice();
+    const categoryId = this.formCategoryId();
+
+    if (!name || name.length > MAX_NAME) {
+      this.formError.set(`Escribe el nombre de la prenda (máximo ${MAX_NAME} caracteres).`);
+      return null;
+    }
+    if (price === null || !(price > 0) || price > MAX_PRICE) {
+      this.formError.set('Escribe un precio mayor que cero.');
+      return null;
+    }
+    if (categoryId === null) {
+      this.formError.set('Elige una categoría.');
+      return null;
+    }
+    return {
       name,
       description: this.formDescription().trim() || null,
-      price: this.formPrice(),
+      price,
       audience: this.formAudience(),
-      categoryId: Number(this.formCategoryId()),
+      categoryId,
       isAvailable: this.formIsAvailable(),
       isFeatured: this.formIsFeatured(),
-      sizes: usesSizes ? this.formSizes() : [],
+      sizes: this.categoryUsesSizes() ? this.formSizes() : [],
     };
+  }
 
-    const editId = this.editingProductId();
-    const fileToUpload = this.selectedFile();
-    const cat = this.categories().find((c) => c.id === payload.categoryId);
-    const catName = cat?.name ?? 'General';
-    const catSlug = cat?.slug ?? 'general';
-
-    if (editId !== null) {
-      // Update
-      this.api.updateProduct(editId, payload).subscribe({
-        next: (updated) => {
-          if (fileToUpload) {
-            this.uploadAndAttachImage(editId, fileToUpload);
-          }
-          this.products.update((list) =>
-            list.map((item) => (item.id === editId ? updated : item))
-          );
-          this.notify('Prenda actualizada correctamente en el servidor.');
-        },
-        error: (err) => {
-          this.notify(
-            err?.error?.message || 'Error al actualizar prenda en el servidor. Verifica el backend.',
-            true
-          );
-        },
-      });
-    } else {
-      // Create
-      this.api.createProduct(payload).subscribe({
-        next: (created) => {
-          if (fileToUpload) {
-            this.uploadAndAttachImage(created.id, fileToUpload);
-          }
-          this.products.update((list) => [created, ...list]);
-          this.notify('Prenda creada con éxito en el servidor.');
-        },
-        error: (err) => {
-          this.notify(
-            err?.error?.message || 'Error al crear la prenda en el servidor. Verifica el backend.',
-            true
-          );
-        },
-      });
+  /** Aplica en orden los cambios de fotos. La subida va al final: reintentar no la duplica. */
+  private syncImages(product: AdminProductDto): Observable<unknown> {
+    const file = this.formFile();
+    const primaryId = this.primaryImageId();
+    const steps: Observable<unknown>[] = this.removedImageIds().map((id) =>
+      this.api
+        .deleteProductImage(product.id, id)
+        .pipe(tap(() => this.removedImageIds.update((ids) => ids.filter((i) => i !== id)))),
+    );
+    if (primaryId !== null) steps.push(this.api.setPrimaryProductImage(product.id, primaryId));
+    if (file) {
+      steps.push(this.api.uploadProductImage(product.id, file, { isPrimary: primaryId === null }));
     }
-
-    this.closeModal();
+    return concat(...steps).pipe(defaultIfEmpty(null), last());
   }
 
-  private uploadAndAttachImage(productId: number, file: File): void {
-    this.isUploading.set(true);
-    this.api.uploadProductImage(productId, file, { isPrimary: true }).subscribe({
-      next: (imgDto) => {
-        this.products.update((list) =>
-          list.map((p) => {
-            if (p.id === productId) {
-              const otherImages = (p.images || []).map((img) => ({ ...img, isPrimary: false }));
-              return {
-                ...p,
-                images: [imgDto, ...otherImages],
-                primaryImageUrl: imgDto.url,
-              };
-            }
-            return p;
-          })
-        );
-        this.isUploading.set(false);
-        this.notify('Foto subida y optimizada exitosamente en el servidor.');
-      },
-      error: () => {
-        this.isUploading.set(false);
-        this.notify('Aviso: La prenda se guardó pero ocurrió un problema al subir la foto.');
-      },
-    });
+  private withoutDeleted(product: AdminProductDto, ids: readonly number[]): AdminProductDto {
+    return { ...product, images: product.images.filter((img) => !ids.includes(img.id)) };
   }
 
-  toggleAvailability(p: AdminProductDto): void {
-    const nextVal = !p.isAvailable;
-    this.api.setProductAvailability(p.id, nextVal).subscribe({
-      next: () => {
-        this.products.update((list) =>
-          list.map((item) => (item.id === p.id ? { ...item, isAvailable: nextVal } : item))
-        );
-      },
-      error: (err) => {
-        this.notify(
-          err?.error?.message || 'Error al actualizar disponibilidad en el servidor.',
-          true
-        );
-      },
-    });
-  }
-
-  confirmDelete(p: AdminProductDto): void {
-    this.productToDelete.set(p);
-    this.isDeleteConfirmOpen.set(true);
-  }
-
-  cancelDelete(): void {
-    this.productToDelete.set(null);
-    this.isDeleteConfirmOpen.set(false);
+  toggleAvailability(product: AdminProductDto): void {
+    if (this.togglingId() !== null) return;
+    const isAvailable = !product.isAvailable;
+    this.togglingId.set(product.id);
+    this.api
+      .setProductAvailability(product.id, isAvailable)
+      .pipe(finalize(() => this.togglingId.set(null)))
+      .subscribe({
+        next: () =>
+          this.page.update(
+            (page) =>
+              page && {
+                ...page,
+                items: page.items.map((p) => (p.id === product.id ? { ...p, isAvailable } : p)),
+              },
+          ),
+        error: (error: unknown) => this.notify.error(error, 'No se cambió la disponibilidad'),
+      });
   }
 
   deleteProduct(): void {
-    const target = this.productToDelete();
-    if (!target) return;
-
-    this.api.deleteProduct(target.id).subscribe({
-      next: () => {
-        this.products.update((list) => list.filter((item) => item.id !== target.id));
-        this.notify('Prenda eliminada correctamente.');
-      },
-      error: (err) => {
-        this.notify(
-          err?.error?.message || 'Error al eliminar prenda en el servidor. Verifica el backend.',
-          true
-        );
-      },
-    });
-
-    this.cancelDelete();
-  }
-
-  private notify(msg: string, isError = false): void {
-    if (isError) {
-      this.errorMessage.set(msg);
-      setTimeout(() => {
-        this.errorMessage.set(null);
-      }, 5000);
-    } else {
-      this.successMessage.set(msg);
-      setTimeout(() => {
-        this.successMessage.set(null);
-      }, 4000);
-    }
+    const target = this.toDelete();
+    if (!target || this.deleting()) return;
+    this.deleting.set(true);
+    this.api
+      .deleteProduct(target.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => {
+          this.toDelete.set(null);
+          this.notify.success('Prenda eliminada');
+          const wasLastOnPage = this.page()?.items.length === 1;
+          if (wasLastOnPage && this.pageNumber() > 1) {
+            this.pageNumber.update((page) => page - 1);
+          } else {
+            this.list.reload();
+          }
+        },
+        error: (error: unknown) => this.notify.error(error, 'No se eliminó la prenda'),
+      });
   }
 }

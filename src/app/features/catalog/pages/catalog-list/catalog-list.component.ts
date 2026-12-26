@@ -1,232 +1,205 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { Skeleton } from 'primeng/skeleton';
+import { Subject, debounceTime, map } from 'rxjs';
 import { ApiClient } from '../../../../core/api';
+import { ResponseStatusService } from '../../../../core/platform';
 import { SeoService } from '../../../../core/seo';
-import { WhatsappService } from '../../../../core/whatsapp';
+import { SettingsService } from '../../../../core/settings';
+import { Audience } from '../../../../shared/contracts';
 import {
-  Audience,
-  CategoryDto,
-  ProductFilterParams,
-  ProductListItemDto,
-} from '../../../../shared/contracts';
+  EmptyStateComponent,
+  LoadErrorComponent,
+  ProductCardComponent,
+} from '../../../../shared/ui';
+import { STANDARD_SIZES, createLoadable } from '../../../../shared/utils';
+import { parseFilters, toApiParams } from './catalog-filters';
+
+const SEARCH_DEBOUNCE_MS = 400;
+/** Fotos visibles al abrir la página: se cargan sin esperar al scroll */
+const EAGER_CARDS = 4;
+
+const AUDIENCES: readonly Audience[] = ['Mujeres', 'Hombres'];
+
+interface FilterSelect {
+  param: 'publico' | 'categoria' | 'talla';
+  label: string;
+  /** Opción que quita el filtro */
+  all: string;
+  value: string | null | undefined;
+  /** Lo que se lee con el desplegable cerrado */
+  text: string;
+  options: Array<{ value: string; label: string }>;
+}
+
+const toOption = (value: string) => ({ value, label: value });
 
 @Component({
   selector: 'app-catalog-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, Skeleton],
+  imports: [
+    FormsModule,
+    RouterLink,
+    Skeleton,
+    ProductCardComponent,
+    LoadErrorComponent,
+    EmptyStateComponent,
+  ],
   templateUrl: './catalog-list.component.html',
   styleUrl: './catalog-list.component.scss',
 })
-export class CatalogListComponent implements OnInit {
+export class CatalogListComponent {
   private readonly api = inject(ApiClient);
-  private readonly whatsapp = inject(WhatsappService);
   private readonly seo = inject(SeoService);
+  private readonly status = inject(ResponseStatusService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  protected readonly settingsService = inject(SettingsService);
 
-  readonly products = signal<ProductListItemDto[]>([]);
-  readonly categories = signal<CategoryDto[]>([]);
-  readonly loading = signal<boolean>(true);
-  readonly totalCount = signal<number>(0);
-  readonly totalPages = signal<number>(1);
-  readonly currentPage = signal<number>(1);
+  // La URL es la única fuente de verdad de los filtros
+  private readonly filters$ = this.route.queryParamMap.pipe(map(parseFilters));
+  protected readonly filters = toSignal(this.filters$, { requireSync: true });
 
-  // Filtros activos
-  readonly selectedAudience = signal<Audience | 'Todos'>('Todos');
-  readonly selectedCategory = signal<string>('todas');
-  readonly selectedSize = signal<string>('todas');
-  readonly searchQuery = signal<string>('');
+  protected readonly results = createLoadable(
+    (filters) => this.api.getProducts(toApiParams(filters)),
+    this.filters$,
+  );
+  protected readonly page = computed(() => {
+    const state = this.results.state();
+    return state.status === 'ready' ? state.data : null;
+  });
+  protected readonly totalPages = computed(() => this.page()?.totalPages || 1);
 
-  readonly availableSizes: string[] = ['todas', 'XS', 'S', 'M', 'L', 'XL', '30', '32', '34'];
+  private readonly categoriesLoad = createLoadable(() => this.api.getCategories());
+  protected readonly categories = computed(() => {
+    const state = this.categoriesLoad.state();
+    return state.status === 'ready' ? state.data.filter((c) => c.isActive) : [];
+  });
 
-  ngOnInit(): void {
-    this.seo.setPageSeo({
-      title: 'Catálogo de Ropa en Stock en Baní · Mujeres y Hombres | HillyStore',
-      description:
-        'Explora las prendas en stock disponibles hoy en Baní: vestidos, camisas de lino, polos, jeans, accesorios y colonias. Pide fácil por WhatsApp.',
-      canonicalPath: '/catalogo',
-    });
-
-    this.loadCategories();
-
-    this.route.queryParamMap.subscribe((params) => {
-      const publico = params.get('publico') as Audience | null;
-      this.selectedAudience.set(publico === 'Mujeres' || publico === 'Hombres' ? publico : 'Todos');
-
-      const categoria = params.get('categoria');
-      this.selectedCategory.set(categoria || 'todas');
-
-      const talla = params.get('talla');
-      this.selectedSize.set(talla || 'todas');
-
-      const buscar = params.get('buscar');
-      this.searchQuery.set(buscar || '');
-
-      const pagina = parseInt(params.get('pagina') || '1', 10);
-      this.currentPage.set(isNaN(pagina) || pagina < 1 ? 1 : pagina);
-
-      this.fetchProducts();
-    });
-  }
-
-  loadCategories(): void {
-    this.api.getCategories().subscribe({
-      next: (cats) => {
-        if (cats && cats.length > 0) {
-          this.categories.set(cats.filter((c) => c.isActive));
-        } else {
-          this.categories.set([]);
-        }
-        this.updateCatalogSeo();
+  /** Los tres desplegables. La talla se oculta en categorías que no la usan (colonias...) */
+  protected readonly selects = computed<FilterSelect[]>(() => {
+    const { audience, category, size } = this.filters();
+    const selected = this.categories().find((c) => c.slug === category);
+    const selects: FilterSelect[] = [
+      {
+        param: 'publico',
+        label: 'Público',
+        all: 'Mujeres y hombres',
+        value: audience,
+        text: audience ?? 'Público',
+        options: AUDIENCES.map(toOption),
       },
-      error: () => {
-        this.categories.set([]);
-        this.updateCatalogSeo();
+      {
+        param: 'categoria',
+        label: 'Categoría',
+        all: 'Todas las categorías',
+        value: category,
+        text: selected?.name ?? 'Categoría',
+        options: this.categories().map((c) => ({ value: c.slug, label: c.name })),
       },
-    });
-  }
-
-  fetchProducts(): void {
-    this.loading.set(true);
-    this.updateCatalogSeo();
-
-    const filter: ProductFilterParams = {
-      page: this.currentPage(),
-      pageSize: 12,
-      isAvailable: true,
-    };
-
-    if (this.selectedAudience() !== 'Todos') {
-      filter.audience = this.selectedAudience() as Audience;
+    ];
+    if (size || selected?.usesSizes !== false) {
+      selects.push({
+        param: 'talla',
+        label: 'Talla',
+        all: 'Todas las tallas',
+        value: size,
+        text: size ? `Talla ${size}` : 'Talla',
+        options: STANDARD_SIZES.map(toOption),
+      });
     }
-    if (this.selectedCategory() !== 'todas') {
-      filter.category = this.selectedCategory();
-    }
-    if (this.selectedSize() !== 'todas') {
-      filter.size = this.selectedSize();
-    }
-    if (this.searchQuery().trim()) {
-      filter.search = this.searchQuery().trim();
-    }
+    return selects;
+  });
+  protected readonly eagerCards = EAGER_CARDS;
 
-    this.api.getProducts(filter).subscribe({
-      next: (res) => {
-        if (res && res.items) {
-          this.products.set(res.items);
-          this.totalCount.set(res.totalCount);
-          this.totalPages.set(res.totalPages || 1);
-        } else {
-          this.products.set([]);
-          this.totalCount.set(0);
-          this.totalPages.set(1);
-        }
-        this.loading.set(false);
-      },
-      error: () => {
-        this.products.set([]);
-        this.totalCount.set(0);
-        this.totalPages.set(1);
-        this.loading.set(false);
-      },
+  protected readonly hasFilters = computed(() => {
+    const f = this.filters();
+    return Boolean(f.audience || f.category || f.size || f.search);
+  });
+
+  protected readonly searchText = signal('');
+  private readonly typing$ = new Subject<void>();
+
+  constructor() {
+    // Atrás/Adelante actualizan el buscador, sin borrar el espacio que se está escribiendo
+    effect(() => {
+      const search = this.filters().search;
+      untracked(() => {
+        if (this.searchText().trim() !== search) this.searchText.set(search);
+      });
+    });
+
+    this.typing$
+      .pipe(debounceTime(SEARCH_DEBOUNCE_MS), takeUntilDestroyed())
+      .subscribe(() => this.applySearch());
+
+    effect(() => this.updateSeo());
+    effect(() => {
+      if (this.results.state().status === 'error') this.status.set(503);
     });
   }
 
-  setAudience(audience: Audience | 'Todos'): void {
-    this.updateQueryParams({
-      publico: audience === 'Todos' ? null : audience,
-      pagina: null,
-    });
+  protected onSearchInput(text: string): void {
+    this.searchText.set(text);
+    this.typing$.next();
   }
 
-  setCategory(slug: string): void {
-    this.updateQueryParams({
-      categoria: slug === 'todas' ? null : slug,
-      pagina: null,
-    });
-  }
-
-  setSize(size: string): void {
-    this.updateQueryParams({
-      talla: size === 'todas' ? null : size,
-      pagina: null,
-    });
-  }
-
-  onSearchSubmit(): void {
-    this.updateQueryParams({
-      buscar: this.searchQuery().trim() || null,
-      pagina: null,
-    });
-  }
-
-  clearSearch(): void {
-    this.searchQuery.set('');
-    this.updateQueryParams({ buscar: null, pagina: null });
-  }
-
-  clearAllFilters(): void {
-    this.searchQuery.set('');
-    this.router.navigate(['/catalogo']);
-  }
-
-  goToPage(page: number): void {
-    if (page >= 1 && page <= this.totalPages() && page !== this.currentPage()) {
-      this.updateQueryParams({ pagina: page === 1 ? null : page });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  protected applySearch(): void {
+    const search = this.searchText().trim();
+    if (search !== this.filters().search) {
+      this.setFilter({ buscar: search || null });
     }
   }
 
-  onOrderWhatsApp(product: ProductListItemDto, event: Event): void {
-    event.stopPropagation();
-    this.whatsapp.openStockOrder({
-      productName: product.name,
-      productSlug: product.slug,
-      price: product.price,
-      selectedSize: product.availableSizes?.[0],
-    });
+  protected clearSearch(): void {
+    this.searchText.set('');
+    this.applySearch();
   }
 
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.onerror = null;
-    img.src = '/hero.png';
-  }
-
-  private updateQueryParams(params: Record<string, any>): void {
-    this.router.navigate([], {
+  /** Cambia filtros volviendo a la página 1 y sin mover el scroll */
+  private setFilter(params: Params): void {
+    void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: params,
+      queryParams: { ...params, pagina: null },
+      queryParamsHandling: 'merge',
+      scroll: 'manual',
+    });
+  }
+
+  protected selectFilter(param: FilterSelect['param'], value: string): void {
+    this.setFilter({ [param]: value || null });
+  }
+
+  protected clearFilters(): void {
+    this.searchText.set('');
+    void this.router.navigate([], { relativeTo: this.route, queryParams: {}, scroll: 'manual' });
+  }
+
+  /** El router lleva arriba al cambiar de página */
+  protected goToPage(page: number): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { pagina: page === 1 ? null : page },
       queryParamsHandling: 'merge',
     });
   }
 
-  private updateCatalogSeo(): void {
-    const catSlug = this.selectedCategory();
-    const aud = this.selectedAudience();
-    const cat = this.categories().find((c) => c.slug === catSlug);
+  private updateSeo(): void {
+    const { audience, category } = this.filters();
+    const name = this.categories().find((c) => c.slug === category)?.name;
 
-    let title = 'Catálogo de Ropa en Stock en Baní';
-    if (cat && aud !== 'Todos') {
-      title = `${cat.name} para ${aud} en Stock en Baní | HillyStore`;
-    } else if (cat) {
-      title = `${cat.name} en Stock en Baní | HillyStore`;
-    } else if (aud !== 'Todos') {
-      title = `Ropa para ${aud} en Stock en Baní | HillyStore`;
-    } else {
-      title = 'Catálogo de Ropa en Stock en Baní · Mujeres y Hombres | HillyStore';
-    }
-
-    const desc = cat
-      ? `Explora ${cat.name.toLowerCase()} en stock disponibles hoy mismo en Baní, Peravia. Entrega inmediata y pedidos fáciles por WhatsApp con HillyStore.`
-      : 'Explora las prendas en stock disponibles hoy en Baní: vestidos, camisas de lino, polos, jeans, accesorios y colonias. Pide fácil por WhatsApp.';
-
+    const subject = [name ?? 'Ropa', audience && `para ${audience}`].filter(Boolean).join(' ');
     this.seo.setPageSeo({
-      title,
-      description: desc,
-      canonicalPath: '/catalogo',
+      title:
+        name || audience
+          ? `${subject} en Stock en Baní | HillyStore`
+          : 'Catálogo de Ropa en Stock en Baní · Mujeres y Hombres | HillyStore',
+      description: name
+        ? `Explora ${name.toLowerCase()} en stock disponibles hoy mismo en Baní, Peravia. Entrega inmediata y pedidos fáciles por WhatsApp con HillyStore.`
+        : 'Explora las prendas en stock disponibles hoy en Baní: vestidos, camisas de lino, polos, jeans, accesorios y colonias. Pide fácil por WhatsApp.',
+      canonicalPath: name ? `/catalogo?categoria=${encodeURIComponent(category!)}` : '/catalogo',
     });
   }
 }

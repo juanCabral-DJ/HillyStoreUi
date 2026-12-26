@@ -1,11 +1,10 @@
 <button
-      pButton
-      type="button"
-      icon="pi pi-whatsapp"
-      severity="success"
-      size="large"
-      [rounded]="true" 
-      (click)="onOpenWhatsApp()"
-      aria-label="Escribir por WhatsApp a HillyStore"
-      title="Pedir o consultar por WhatsApp"
-    ></button>
+  type="button"
+  class="fab"
+  [class.fab--tucked]="tucked()"
+  (click)="whatsapp.openGeneralInquiry()"
+  aria-label="Escribir por WhatsApp a HillyStore"
+  title="Pedir o consultar por WhatsApp"
+>
+  <i class="pi pi-whatsapp" aria-hidden="true"></i>
+</button>

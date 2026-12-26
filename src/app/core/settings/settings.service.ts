@@ -1,17 +1,17 @@
-import { isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, REQUEST, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, of, tap } from 'rxjs';
 import { StoreSettingsDto } from '../../shared/contracts';
-import { API_BASE_URL, ApiClient } from '../api';
+import { formatHour, getStoreStatus } from '../../shared/utils';
+import { ApiClient } from '../api/api.client';
 
 export const DEFAULT_STORE_SETTINGS: StoreSettingsDto = {
-  whatsAppNumber: '',
+  whatsAppNumber: '8097783748',
   address: 'Calle 0001, El Llano, Baní, República Dominicana',
   opensAt: '09:00',
   closesAt: '17:00',
   instagramUrl: '',
   facebookUrl: null,
-  tiktokUrl: null,
+  tikTokUrl: null,
   depositPercentage: 50,
   sheinMinDays: 15,
   sheinMaxDays: 20,
@@ -24,9 +24,6 @@ export const DEFAULT_STORE_SETTINGS: StoreSettingsDto = {
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
   private readonly api = inject(ApiClient);
-  private readonly baseUrl = inject(API_BASE_URL);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly request = inject(REQUEST, { optional: true });
   private loaded = false;
 
   private readonly state = signal<StoreSettingsDto>(DEFAULT_STORE_SETTINGS);
@@ -37,23 +34,24 @@ export class SettingsService {
 
   /** Selectores computados listos para usar en templates y servicios */
   readonly whatsAppNumber = computed(() => this.state().whatsAppNumber.trim());
-  readonly hasWhatsApp = computed(() => this.whatsAppNumber().replace(/\D/g, '').length >= 10);
   readonly depositPercentage = computed(() => this.state().depositPercentage);
   readonly sheinDaysRange = computed(
-    () => `${this.state().sheinMinDays} a ${this.state().sheinMaxDays} días`
+    () => `${this.state().sheinMinDays} a ${this.state().sheinMaxDays} días`,
+  );
+  /** '9:00 a.m. – 5:00 p.m.' */
+  readonly hoursRange = computed(
+    () => `${formatHour(this.state().opensAt)} – ${formatHour(this.state().closesAt)}`,
+  );
+  readonly storeStatus = computed(() =>
+    getStoreStatus(this.state().opensAt, this.state().closesAt),
   );
 
   /**
    * Carga los ajustes desde la API una sola vez.
-   * Si la API falla (o durante prerender estático sin backend), conserva `DEFAULT_STORE_SETTINGS`.
+   * Si la API falla conserva `DEFAULT_STORE_SETTINGS` y vuelve a intentarlo en la próxima llamada.
    */
   load(force = false): Observable<StoreSettingsDto> {
     if (this.loaded && !force) {
-      return of(this.state());
-    }
-
-    // En prerender de compilación (sin REQUEST ni URL absoluta), evitamos llamar a '/api/settings'
-    if (!this.isBrowser && !this.request && this.baseUrl.startsWith('/')) {
       return of(this.state());
     }
 
@@ -63,11 +61,8 @@ export class SettingsService {
         this.state.set({ ...DEFAULT_STORE_SETTINGS, ...remote });
         this.loaded = true;
       }),
-      catchError(() => {
-        this.loaded = true;
-        return of(this.state());
-      }),
-      finalize(() => this.loading.set(false))
+      catchError(() => of(this.state())),
+      finalize(() => this.loading.set(false)),
     );
   }
 

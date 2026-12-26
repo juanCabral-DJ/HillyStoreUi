@@ -1,8 +1,7 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
+import { getApiErrorMessage } from '../../../../core/api';
 import { AuthService } from '../../../../core/auth';
 import { SeoService } from '../../../../core/seo';
 import { ThemeService } from '../../../../core/theme';
@@ -10,7 +9,7 @@ import { ThemeService } from '../../../../core/theme';
 @Component({
   selector: 'app-admin-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ButtonModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './admin-login.component.html',
   styleUrl: './admin-login.component.scss',
 })
@@ -25,6 +24,7 @@ export class AdminLoginComponent implements OnInit {
   readonly password = signal<string>('');
   readonly showPassword = signal<boolean>(false);
   readonly isLoading = signal<boolean>(false);
+  readonly sessionExpired = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
 
   private returnUrl: string = '/admin/productos';
@@ -32,12 +32,13 @@ export class AdminLoginComponent implements OnInit {
   ngOnInit(): void {
     this.seo.setPageSeo({
       title: 'Acceso Administración | HillyStore',
-      description: 'Panel de administración privado de HillyStore.',
-      canonicalPath: '/admin/login',
+      noIndex: true,
     });
 
-    const queryReturn = this.route.snapshot.queryParamMap.get('returnUrl');
-    if (queryReturn) {
+    const params = this.route.snapshot.queryParamMap;
+    this.sessionExpired.set(params.has('expired'));
+    const queryReturn = params.get('returnUrl');
+    if (queryReturn?.startsWith('/admin/')) {
       this.returnUrl = queryReturn;
     }
 
@@ -59,7 +60,9 @@ export class AdminLoginComponent implements OnInit {
       return;
     }
 
+    if (this.isLoading()) return;
     this.isLoading.set(true);
+    this.sessionExpired.set(false);
     this.errorMessage.set(null);
 
     this.auth.login({ email: trimmedEmail, password: currentPass }).subscribe({
@@ -69,12 +72,8 @@ export class AdminLoginComponent implements OnInit {
       },
       error: (err: unknown) => {
         this.isLoading.set(false);
-        const serverMsg =
-          err && typeof err === 'object' && 'error' in err && typeof (err as { error: { message?: string } }).error === 'object'
-            ? (err as { error: { message?: string } }).error?.message
-            : null;
         this.errorMessage.set(
-          serverMsg || 'Credenciales incorrectas o servidor no disponible.'
+          getApiErrorMessage(err, 'No pudimos iniciar sesión. Inténtalo de nuevo.'),
         );
       },
     });

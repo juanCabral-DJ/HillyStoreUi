@@ -1,9 +1,9 @@
+<a class="hs-skip-link" href="#contenido" (click)="skipToContent($event)">Saltar al contenido</a>
 <div class="hs-public-shell">
   <app-public-header />
-  <main class="hs-public-shell__main">
+  <main #content id="contenido" class="hs-public-shell__main" tabindex="-1">
     <router-outlet />
   </main>
   <app-public-footer />
   <app-whatsapp-fab />
-  <p-toast />
 </div>

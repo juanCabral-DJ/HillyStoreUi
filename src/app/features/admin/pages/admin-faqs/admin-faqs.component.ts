@@ -1,170 +1,113 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiClient } from '../../../../core/api';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { finalize } from 'rxjs';
+import { ApiClient, getApiErrorMessage } from '../../../../core/api';
+import { NotifyService } from '../../../../core/notify';
 import { SeoService } from '../../../../core/seo';
 import { FaqDto, UpsertFaqRequest } from '../../../../shared/contracts';
+import { ConfirmDialogComponent, LoadErrorComponent } from '../../../../shared/ui';
+import { createLoadable } from '../../../../shared/utils';
 
 @Component({
   selector: 'app-admin-faqs',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule, ButtonModule, DialogModule, ConfirmDialogComponent, LoadErrorComponent],
   templateUrl: './admin-faqs.component.html',
   styleUrl: './admin-faqs.component.scss',
 })
-export class AdminFaqsComponent implements OnInit {
+export class AdminFaqsComponent {
   private readonly api = inject(ApiClient);
-  private readonly seo = inject(SeoService);
+  private readonly notify = inject(NotifyService);
 
-  readonly faqs = signal<FaqDto[]>([]);
-  readonly loading = signal<boolean>(false);
-  readonly successMessage = signal<string | null>(null);
-  readonly errorMessage = signal<string | null>(null);
+  protected readonly list = createLoadable(() => this.api.getAdminFaqs());
+  protected readonly faqs = computed(() => {
+    const state = this.list.state();
+    return state.status === 'ready' ? state.data : [];
+  });
 
-  // Modal Crear / Editar
-  readonly isModalOpen = signal<boolean>(false);
-  readonly editingFaqId = signal<number | null>(null);
-  readonly formQuestion = signal<string>('');
-  readonly formAnswer = signal<string>('');
-  readonly formSortOrder = signal<number>(1);
-  readonly formIsActive = signal<boolean>(true);
+  // Formulario Crear / Editar
+  readonly isModalOpen = signal(false);
+  readonly saving = signal(false);
+  readonly formError = signal<string | null>(null);
+  readonly editing = signal<FaqDto | null>(null);
+  readonly formQuestion = signal('');
+  readonly formAnswer = signal('');
+  readonly formSortOrder = signal<number | null>(1);
+  readonly formIsActive = signal(true);
 
-  // Modal Borrar
-  readonly isDeleteModalOpen = signal<boolean>(false);
-  readonly faqToDelete = signal<FaqDto | null>(null);
+  readonly toDelete = signal<FaqDto | null>(null);
+  protected readonly deleting = signal(false);
 
-  ngOnInit(): void {
-    this.seo.setPageSeo({
+  constructor() {
+    inject(SeoService).setPageSeo({
       title: 'Preguntas Frecuentes · Panel Admin | HillyStore',
-      description: 'Gestión de preguntas frecuentes (FAQ) para HillyStore Baní.',
-      canonicalPath: '/admin/faqs',
-    });
-    this.loadFaqs();
-  }
-
-  loadFaqs(): void {
-    this.loading.set(true);
-    this.api.getAdminFaqs().subscribe({
-      next: (res) => {
-        this.faqs.set(res || []);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.faqs.set([]);
-        this.loading.set(false);
-      },
+      noIndex: true,
     });
   }
 
-  openCreateModal(): void {
-    this.editingFaqId.set(null);
-    this.formQuestion.set('');
-    this.formAnswer.set('');
-    this.formSortOrder.set(this.faqs().length + 1);
-    this.formIsActive.set(true);
-    this.isModalOpen.set(true);
-  }
-
-  openEditModal(faq: FaqDto): void {
-    this.editingFaqId.set(faq.id);
-    this.formQuestion.set(faq.question);
-    this.formAnswer.set(faq.answer);
-    this.formSortOrder.set(faq.sortOrder);
-    this.formIsActive.set(faq.isActive);
+  openModal(faq: FaqDto | null): void {
+    this.editing.set(faq);
+    this.formQuestion.set(faq?.question ?? '');
+    this.formAnswer.set(faq?.answer ?? '');
+    this.formSortOrder.set(faq?.sortOrder ?? this.faqs().length + 1);
+    this.formIsActive.set(faq?.isActive ?? true);
+    this.formError.set(null);
     this.isModalOpen.set(true);
   }
 
   closeModal(): void {
-    this.isModalOpen.set(false);
+    if (!this.saving()) this.isModalOpen.set(false);
   }
 
   saveFaq(): void {
+    if (this.saving()) return; // doble clic
     const question = this.formQuestion().trim();
     const answer = this.formAnswer().trim();
-    if (!question || !answer) return;
+    if (!question || !answer) {
+      this.formError.set('Escribe la pregunta y la respuesta.');
+      return;
+    }
 
+    const editing = this.editing();
     const payload: UpsertFaqRequest = {
       question,
       answer,
-      sortOrder: this.formSortOrder(),
+      sortOrder: this.formSortOrder() ?? 0,
       isActive: this.formIsActive(),
     };
 
-    const editId = this.editingFaqId();
-    if (editId !== null) {
-      this.api.updateFaq(editId, payload).subscribe({
-        next: (updated) => {
-          this.faqs.update((list) =>
-            list.map((f) => (f.id === editId ? updated : f))
-          );
-          this.notify('Pregunta actualizada correctamente.');
-        },
-        error: (err) => {
-          this.notify(
-            err?.error?.message || 'Error al actualizar pregunta en el servidor. Verifica el backend.',
-            true
-          );
-        },
-      });
-    } else {
-      this.api.createFaq(payload).subscribe({
-        next: (created) => {
-          this.faqs.update((list) => [...list, created]);
-          this.notify('Pregunta creada con éxito en el servidor.');
-        },
-        error: (err) => {
-          this.notify(
-            err?.error?.message || 'Error al crear pregunta en el servidor. Verifica el backend.',
-            true
-          );
-        },
-      });
-    }
-
-    this.closeModal();
-  }
-
-  confirmDelete(faq: FaqDto): void {
-    this.faqToDelete.set(faq);
-    this.isDeleteModalOpen.set(true);
-  }
-
-  cancelDelete(): void {
-    this.faqToDelete.set(null);
-    this.isDeleteModalOpen.set(false);
+    this.formError.set(null);
+    this.saving.set(true);
+    const save$ = editing ? this.api.updateFaq(editing.id, payload) : this.api.createFaq(payload);
+    save$.pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: () => {
+        this.isModalOpen.set(false);
+        this.notify.success(editing ? 'Pregunta actualizada' : 'Pregunta creada');
+        this.list.reload();
+      },
+      error: (error: unknown) =>
+        this.formError.set(
+          `No se guardó la pregunta. ${getApiErrorMessage(error, 'Revisa tu conexión e inténtalo de nuevo.')}`,
+        ),
+    });
   }
 
   deleteFaq(): void {
-    const target = this.faqToDelete();
-    if (!target) return;
-
-    this.api.deleteFaq(target.id).subscribe({
-      next: () => {
-        this.faqs.update((list) => list.filter((f) => f.id !== target.id));
-        this.notify('Pregunta eliminada.');
-      },
-      error: (err) => {
-        this.notify(
-          err?.error?.message || 'Error al eliminar pregunta en el servidor. Verifica el backend.',
-          true
-        );
-      },
-    });
-
-    this.cancelDelete();
-  }
-
-  private notify(msg: string, isError = false): void {
-    if (isError) {
-      this.errorMessage.set(msg);
-      setTimeout(() => {
-        this.errorMessage.set(null);
-      }, 5000);
-    } else {
-      this.successMessage.set(msg);
-      setTimeout(() => {
-        this.successMessage.set(null);
-      }, 4000);
-    }
+    const target = this.toDelete();
+    if (!target || this.deleting()) return;
+    this.deleting.set(true);
+    this.api
+      .deleteFaq(target.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => {
+          this.toDelete.set(null);
+          this.notify.success('Pregunta eliminada');
+          this.list.reload();
+        },
+        error: (error: unknown) => this.notify.error(error, 'No se eliminó la pregunta'),
+      });
   }
 }

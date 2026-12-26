@@ -15,7 +15,7 @@ export class PlatformService {
   readonly viewportWidth = signal<number>(this.isBrowser ? window.innerWidth : 390);
   readonly isMobile = computed(() => this.viewportWidth() < 768);
   readonly prefersReducedMotion = signal<boolean>(
-    this.isBrowser ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
+    this.isBrowser ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
   );
 
   constructor() {
@@ -31,6 +31,16 @@ export class PlatformService {
     if (!this.isBrowser) return false;
     window.open(url, target, 'noopener,noreferrer');
     return true;
+  }
+
+  /** Texto copiado, o null si el navegador no lo permite o la persona no da permiso */
+  async readClipboard(): Promise<string | null> {
+    if (!this.isBrowser || !navigator.clipboard?.readText) return null;
+    try {
+      return await navigator.clipboard.readText();
+    } catch {
+      return null; // permiso denegado: quien llama explica cómo pegar a mano
+    }
   }
 
   getStorageItem(key: string): string | null {

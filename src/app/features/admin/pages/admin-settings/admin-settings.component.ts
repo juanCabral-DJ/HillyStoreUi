@@ -1,105 +1,79 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiClient } from '../../../../core/api';
+import { finalize } from 'rxjs';
+import { ApiClient, getApiErrorMessage } from '../../../../core/api';
+import { NotifyService } from '../../../../core/notify';
 import { SeoService } from '../../../../core/seo';
 import { SettingsService } from '../../../../core/settings';
-import { StoreSettingsDto, UpdateStoreSettingsRequest } from '../../../../shared/contracts';
+import { StoreSettingsDto } from '../../../../shared/contracts';
+import { LoadErrorComponent } from '../../../../shared/ui';
+import { createLoadable } from '../../../../shared/utils';
+import { validateSettings } from './settings-validation';
 
 @Component({
   selector: 'app-admin-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule, LoadErrorComponent],
   templateUrl: './admin-settings.component.html',
   styleUrl: './admin-settings.component.scss',
 })
-export class AdminSettingsComponent implements OnInit {
+export class AdminSettingsComponent {
   private readonly api = inject(ApiClient);
-  private readonly seo = inject(SeoService);
   private readonly settingsService = inject(SettingsService);
+  private readonly notify = inject(NotifyService);
 
-  readonly whatsAppNumber = signal<string>('');
-  readonly address = signal<string>('Calle 0001, El Llano, Baní, República Dominicana');
-  readonly opensAt = signal<string>('09:00');
-  readonly closesAt = signal<string>('17:00');
-  readonly depositPercentage = signal<number>(50);
-  readonly sheinMinDays = signal<number>(15);
-  readonly sheinMaxDays = signal<number>(20);
-  readonly instagramUrl = signal<string>('https://instagram.com/hillystore');
-  readonly facebookUrl = signal<string>('');
-  readonly tiktokUrl = signal<string>('');
+  // Se piden directo a la API: SettingsService devuelve valores por defecto si falla,
+  // y guardarlos borraría los ajustes reales de la tienda.
+  protected readonly load = createLoadable(() => this.api.getSettings());
+  readonly form = linkedSignal<StoreSettingsDto | null>(() => {
+    const state = this.load.state();
+    return state.status === 'ready' ? state.data : null;
+  });
 
-  readonly isSaving = signal<boolean>(false);
-  readonly successMessage = signal<string | null>(null);
+  readonly isSaving = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.seo.setPageSeo({
+  constructor() {
+    inject(SeoService).setPageSeo({
       title: 'Ajustes de la Tienda · Panel Admin | HillyStore',
-      description: 'Configuración de horarios, dirección y pedidos Shein de HillyStore Baní.',
-      canonicalPath: '/admin/ajustes',
-    });
-
-    this.settingsService.load(true).subscribe({
-      next: (current) => {
-        this.whatsAppNumber.set(current.whatsAppNumber || '');
-        this.address.set(current.address || 'Calle 0001, El Llano, Baní, República Dominicana');
-        this.opensAt.set(current.opensAt || '09:00');
-        this.closesAt.set(current.closesAt || '17:00');
-        this.depositPercentage.set(current.depositPercentage || 50);
-        this.sheinMinDays.set(current.sheinMinDays || 15);
-        this.sheinMaxDays.set(current.sheinMaxDays || 20);
-        this.instagramUrl.set(current.instagramUrl || 'https://instagram.com/hillystore');
-        this.facebookUrl.set(current.facebookUrl || '');
-        this.tiktokUrl.set(current.tiktokUrl || '');
-      },
-      error: () => {
-        const current = this.settingsService.settings();
-        this.whatsAppNumber.set(current.whatsAppNumber || '');
-        this.address.set(current.address || 'Calle 0001, El Llano, Baní, República Dominicana');
-        this.opensAt.set(current.opensAt || '09:00');
-        this.closesAt.set(current.closesAt || '17:00');
-        this.depositPercentage.set(current.depositPercentage || 50);
-        this.sheinMinDays.set(current.sheinMinDays || 15);
-        this.sheinMaxDays.set(current.sheinMaxDays || 20);
-        this.instagramUrl.set(current.instagramUrl || 'https://instagram.com/hillystore');
-        this.facebookUrl.set(current.facebookUrl || '');
-        this.tiktokUrl.set(current.tiktokUrl || '');
-      },
+      noIndex: true,
     });
   }
 
+  patch<K extends keyof StoreSettingsDto>(key: K, value: StoreSettingsDto[K]): void {
+    this.form.update((form) => form && { ...form, [key]: value });
+  }
+
   onSave(): void {
-    this.isSaving.set(true);
-    this.successMessage.set(null);
-    this.errorMessage.set(null);
+    const form = this.form();
+    if (!form || this.isSaving()) return;
 
-    const payload: UpdateStoreSettingsRequest = {
-      whatsAppNumber: this.whatsAppNumber().trim(),
-      address: this.address().trim(),
-      opensAt: this.opensAt().trim(),
-      closesAt: this.closesAt().trim(),
-      depositPercentage: Number(this.depositPercentage()),
-      sheinMinDays: Number(this.sheinMinDays()),
-      sheinMaxDays: Number(this.sheinMaxDays()),
-      instagramUrl: this.instagramUrl().trim(),
-      facebookUrl: this.facebookUrl().trim() || null,
-      tiktokUrl: this.tiktokUrl().trim() || null,
+    const payload: StoreSettingsDto = {
+      ...form,
+      whatsAppNumber: form.whatsAppNumber.replace(/[^\d+]/g, ''),
+      address: form.address.trim(),
+      instagramUrl: form.instagramUrl?.trim() ?? '',
+      facebookUrl: form.facebookUrl?.trim() || null,
+      tikTokUrl: form.tikTokUrl?.trim() || null,
     };
+    const problem = validateSettings(payload);
+    this.errorMessage.set(problem);
+    if (problem) return;
 
-    this.api.updateSettings(payload).subscribe({
-      next: (updated: StoreSettingsDto) => {
-        this.isSaving.set(false);
-        this.settingsService.setSettings(updated);
-        this.successMessage.set('Ajustes guardados correctamente en el servidor.');
-      },
-      error: (err) => {
-        this.isSaving.set(false);
-        this.errorMessage.set(
-          err?.error?.message ||
-            'Error al guardar en el servidor. Verifica que el backend esté ejecutándose en http://localhost:5000'
-        );
-      },
-    });
+    this.isSaving.set(true);
+    this.api
+      .updateSettings(payload)
+      .pipe(finalize(() => this.isSaving.set(false)))
+      .subscribe({
+        next: (updated) => {
+          this.settingsService.setSettings(updated);
+          this.form.set(updated);
+          this.notify.success('Ajustes guardados');
+        },
+        error: (error: unknown) =>
+          this.errorMessage.set(
+            `No se guardaron los ajustes. ${getApiErrorMessage(error, 'Revisa tu conexión e inténtalo de nuevo.')}`,
+          ),
+      });
   }
 }

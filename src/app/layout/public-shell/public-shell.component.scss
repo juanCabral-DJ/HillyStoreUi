@@ -6,8 +6,5 @@
 
 .hs-public-shell__main {
   flex: 1 0 auto;
+  outline: none;
 }
-
-    :host ::ng-deep .p-toast {
-      max-width: calc(100vw - 2rem);
-    }

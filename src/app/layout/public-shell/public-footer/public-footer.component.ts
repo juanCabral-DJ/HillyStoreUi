@@ -16,6 +16,6 @@ export class PublicFooterComponent {
 
   protected readonly hasSocials = computed(() => {
     const s = this.settings();
-    return Boolean(s.instagramUrl || s.facebookUrl || s.tiktokUrl);
+    return Boolean(s.instagramUrl || s.facebookUrl || s.tikTokUrl);
   });
 }

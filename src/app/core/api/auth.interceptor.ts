@@ -1,31 +1,35 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { API_BASE_URL, AUTH_TOKEN_PROVIDER } from './api.tokens';
+import { catchError, throwError } from 'rxjs';
+import { API_BASE_URL, AUTH_TOKEN_PROVIDER, SESSION_EXPIRED_HANDLER } from './api.tokens';
+import { isApiError } from './api-error';
 
 /**
  * Adjunta el encabezado `Authorization: Bearer <token>` únicamente en las peticiones
- * dirigidas a los endpoints de administración (`/api/admin/**`).
+ * que exigen sesión (`/api/admin/**` y el cambio de contraseña) y cierra la sesión si
+ * el backend la rechaza.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const baseUrl = inject(API_BASE_URL).replace(/\/+$/, '');
-  const isAdminEndpoint = req.url.startsWith(`${baseUrl}/admin`);
+  const needsSession =
+    req.url.startsWith(`${baseUrl}/admin`) || req.url === `${baseUrl}/auth/change-password`;
 
-  if (!isAdminEndpoint) {
+  if (!needsSession) {
     return next(req);
   }
 
-  const getToken = inject(AUTH_TOKEN_PROVIDER);
-  const token = getToken();
+  const token = inject(AUTH_TOKEN_PROVIDER)();
+  const onSessionExpired = inject(SESSION_EXPIRED_HANDLER);
+  const authorizedReq = token
+    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : req;
 
-  if (!token) {
-    return next(req);
-  }
-
-  const authorizedReq = req.clone({
-    setHeaders: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  return next(authorizedReq);
+  return next(authorizedReq).pipe(
+    catchError((error: unknown) => {
+      if (isApiError(error) && error.status === 401) {
+        onSessionExpired();
+      }
+      return throwError(() => error);
+    }),
+  );
 };

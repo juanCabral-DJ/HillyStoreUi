@@ -1,243 +1,153 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiClient } from '../../../../core/api';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { finalize, of, switchMap } from 'rxjs';
+import { ApiClient, getApiErrorMessage } from '../../../../core/api';
+import { NotifyService } from '../../../../core/notify';
 import { SeoService } from '../../../../core/seo';
 import { CategoryDto, UpsertCategoryRequest } from '../../../../shared/contracts';
+import {
+  ConfirmDialogComponent,
+  ImgFallbackDirective,
+  LoadErrorComponent,
+} from '../../../../shared/ui';
+import { createLoadable } from '../../../../shared/utils';
+import { ImagePickerComponent } from '../../ui/image-picker.component';
 
 @Component({
   selector: 'app-admin-categories',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    FormsModule,
+    ButtonModule,
+    DialogModule,
+    ConfirmDialogComponent,
+    ImagePickerComponent,
+    ImgFallbackDirective,
+    LoadErrorComponent,
+  ],
   templateUrl: './admin-categories.component.html',
   styleUrl: './admin-categories.component.scss',
 })
-export class AdminCategoriesComponent implements OnInit {
+export class AdminCategoriesComponent {
   private readonly api = inject(ApiClient);
-  private readonly seo = inject(SeoService);
+  private readonly notify = inject(NotifyService);
 
-  readonly categories = signal<CategoryDto[]>([]);
-  readonly loading = signal<boolean>(false);
-  readonly successMessage = signal<string | null>(null);
-  readonly errorMessage = signal<string | null>(null);
+  protected readonly list = createLoadable(() => this.api.getAdminCategories());
+  protected readonly categories = computed(() => {
+    const state = this.list.state();
+    return state.status === 'ready' ? state.data : [];
+  });
 
-  // Modal Crear / Editar
-  readonly isModalOpen = signal<boolean>(false);
-  readonly editingCategoryId = signal<number | null>(null);
-  readonly formName = signal<string>('');
-  readonly formImageUrl = signal<string | null>(null);
-  readonly imagePreview = signal<string | null>(null);
-  readonly selectedFile = signal<File | null>(null);
-  readonly formUsesSizes = signal<boolean>(true);
-  readonly formSortOrder = signal<number>(1);
-  readonly formIsActive = signal<boolean>(true);
-  readonly isUploading = signal<boolean>(false);
+  // Formulario Crear / Editar
+  readonly isModalOpen = signal(false);
+  readonly saving = signal(false);
+  readonly formError = signal<string | null>(null);
+  readonly editing = signal<CategoryDto | null>(null);
+  readonly formName = signal('');
+  readonly formUsesSizes = signal(true);
+  readonly formSortOrder = signal<number | null>(1);
+  readonly formIsActive = signal(true);
+  readonly formFile = signal<File | null>(null);
+  readonly formImageRemoved = signal(false);
 
-  // Modal Borrar
-  readonly isDeleteModalOpen = signal<boolean>(false);
-  readonly categoryToDelete = signal<CategoryDto | null>(null);
+  readonly toDelete = signal<CategoryDto | null>(null);
+  protected readonly deleting = signal(false);
 
-  ngOnInit(): void {
-    this.seo.setPageSeo({
+  constructor() {
+    inject(SeoService).setPageSeo({
       title: 'Gestión de Categorías · Panel Admin | HillyStore',
-      description: 'Administración de categorías de prendas de HillyStore Baní.',
-      canonicalPath: '/admin/categorias',
-    });
-    this.loadCategories();
-  }
-
-  loadCategories(): void {
-    this.loading.set(true);
-    this.api.getAdminCategories().subscribe({
-      next: (cats) => {
-        this.categories.set(cats || []);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.categories.set([]);
-        this.loading.set(false);
-      },
+      noIndex: true,
     });
   }
 
-  openCreateModal(): void {
-    this.editingCategoryId.set(null);
-    this.formName.set('');
-    this.formImageUrl.set(null);
-    this.imagePreview.set(null);
-    this.selectedFile.set(null);
-    this.formUsesSizes.set(true);
-    this.formSortOrder.set(this.categories().length + 1);
-    this.formIsActive.set(true);
-    this.isModalOpen.set(true);
-  }
-
-  openEditModal(c: CategoryDto): void {
-    this.editingCategoryId.set(c.id);
-    this.formName.set(c.name);
-    this.formImageUrl.set(c.imageUrl || null);
-    this.imagePreview.set(c.imageUrl || null);
-    this.selectedFile.set(null);
-    this.formUsesSizes.set(c.usesSizes);
-    this.formSortOrder.set(c.sortOrder);
-    this.formIsActive.set(c.isActive);
+  openModal(category: CategoryDto | null): void {
+    this.editing.set(category);
+    this.formName.set(category?.name ?? '');
+    this.formUsesSizes.set(category?.usesSizes ?? true);
+    this.formSortOrder.set(category?.sortOrder ?? this.categories().length + 1);
+    this.formIsActive.set(category?.isActive ?? true);
+    this.formFile.set(null);
+    this.formImageRemoved.set(false);
+    this.formError.set(null);
     this.isModalOpen.set(true);
   }
 
   closeModal(): void {
-    this.isModalOpen.set(false);
-    this.selectedFile.set(null);
-  }
-
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      this.selectedFile.set(file);
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.imagePreview.set(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  removeImage(): void {
-    this.selectedFile.set(null);
-    this.imagePreview.set(null);
-    this.formImageUrl.set(null);
+    if (!this.saving()) this.isModalOpen.set(false);
   }
 
   saveCategory(): void {
+    if (this.saving()) return; // doble clic
     const name = this.formName().trim();
-    if (!name) return;
-
-    const payload: UpsertCategoryRequest = {
-      name,
-      slug: name.toLowerCase().replace(/\s+/g, '-'),
-      usesSizes: this.formUsesSizes(),
-      sortOrder: this.formSortOrder(),
-      isActive: this.formIsActive(),
-      imageUrl: this.formImageUrl(),
-    };
-
-    const editId = this.editingCategoryId();
-    const fileToUpload = this.selectedFile();
-
-    if (editId !== null) {
-      this.isUploading.set(true);
-      this.api.updateCategory(editId, payload).subscribe({
-        next: (updated) => {
-          if (fileToUpload) {
-            this.api.uploadCategoryImage(editId, fileToUpload).subscribe({
-              next: (withImage) => {
-                this.categories.update((list) =>
-                  list.map((c) => (c.id === editId ? withImage : c))
-                );
-                this.isUploading.set(false);
-                this.notify('Categoría y foto actualizadas.');
-              },
-              error: () => {
-                this.categories.update((list) =>
-                  list.map((c) => (c.id === editId ? updated : c))
-                );
-                this.isUploading.set(false);
-                this.notify('Categoría actualizada (error al subir foto).');
-              },
-            });
-          } else {
-            this.categories.update((list) =>
-              list.map((c) => (c.id === editId ? updated : c))
-            );
-            this.isUploading.set(false);
-            this.notify('Categoría actualizada.');
-          }
-        },
-        error: (err) => {
-          this.isUploading.set(false);
-          this.notify(
-            err?.error?.message || 'Error al actualizar categoría en el servidor. Verifica el backend.',
-            true
-          );
-        },
-      });
-    } else {
-      this.isUploading.set(true);
-      this.api.createCategory(payload).subscribe({
-        next: (created) => {
-          if (fileToUpload) {
-            this.api.uploadCategoryImage(created.id, fileToUpload).subscribe({
-              next: (withImage) => {
-                this.categories.update((list) => [...list, withImage]);
-                this.isUploading.set(false);
-                this.notify('Categoría creada con foto.');
-              },
-              error: () => {
-                this.categories.update((list) => [...list, created]);
-                this.isUploading.set(false);
-                this.notify('Categoría creada (error al subir foto).', true);
-              },
-            });
-          } else {
-            this.categories.update((list) => [...list, created]);
-            this.isUploading.set(false);
-            this.notify('Categoría creada con éxito en el servidor.');
-          }
-        },
-        error: (err) => {
-          this.isUploading.set(false);
-          this.notify(
-            err?.error?.message || 'Error al crear la categoría en el servidor. Verifica el backend.',
-            true
-          );
-        },
-      });
+    if (!name) {
+      this.formError.set('Escribe el nombre de la categoría.');
+      return;
     }
 
-    this.closeModal();
-  }
+    const editing = this.editing();
+    const file = this.formFile();
+    const payload: UpsertCategoryRequest = {
+      name,
+      // Sin slug el servidor lo recalcula con el nombre y rompería los enlaces ya compartidos
+      ...(editing ? { slug: editing.slug } : {}),
+      usesSizes: this.formUsesSizes(),
+      sortOrder: this.formSortOrder() ?? 0,
+      isActive: this.formIsActive(),
+      // Vacío quita la foto; si se omite, el servidor conserva la que tiene
+      ...(this.formImageRemoved() && !file ? { imageUrl: '' } : {}),
+    };
 
-  confirmDelete(c: CategoryDto): void {
-    this.categoryToDelete.set(c);
-    this.isDeleteModalOpen.set(true);
-  }
+    this.formError.set(null);
+    this.saving.set(true);
+    const save$ = editing
+      ? this.api.updateCategory(editing.id, payload)
+      : this.api.createCategory(payload);
 
-  cancelDelete(): void {
-    this.categoryToDelete.set(null);
-    this.isDeleteModalOpen.set(false);
+    let saved: CategoryDto | null = null;
+    save$
+      .pipe(
+        switchMap((category) => {
+          saved = category;
+          return file ? this.api.uploadCategoryImage(category.id, file) : of(null);
+        }),
+        finalize(() => this.saving.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.isModalOpen.set(false);
+          this.notify.success(editing ? 'Categoría actualizada' : 'Categoría creada');
+          this.list.reload();
+        },
+        error: (error: unknown) => {
+          const reason = getApiErrorMessage(error, 'Revisa tu conexión e inténtalo de nuevo.');
+          if (saved) {
+            // Los datos ya se guardaron: el siguiente intento edita, no crea otra categoría
+            this.editing.set(saved);
+            this.formError.set(`La categoría se guardó, pero falló la foto. ${reason}`);
+            this.list.reload();
+          } else {
+            this.formError.set(`No se guardó la categoría. ${reason}`);
+          }
+        },
+      });
   }
 
   deleteCategory(): void {
-    const target = this.categoryToDelete();
-    if (!target) return;
-
-    this.api.deleteCategory(target.id).subscribe({
-      next: () => {
-        this.categories.update((list) => list.filter((c) => c.id !== target.id));
-        this.notify('Categoría eliminada correctamente.');
-      },
-      error: (err) => {
-        this.notify(
-          err?.error?.message || 'Error al eliminar categoría en el servidor. Verifica el backend.',
-          true
-        );
-      },
-    });
-
-    this.cancelDelete();
-  }
-
-  private notify(msg: string, isError = false): void {
-    if (isError) {
-      this.errorMessage.set(msg);
-      setTimeout(() => {
-        this.errorMessage.set(null);
-      }, 5000);
-    } else {
-      this.successMessage.set(msg);
-      setTimeout(() => {
-        this.successMessage.set(null);
-      }, 4000);
-    }
+    const target = this.toDelete();
+    if (!target || this.deleting()) return;
+    this.deleting.set(true);
+    this.api
+      .deleteCategory(target.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => {
+          this.toDelete.set(null);
+          this.notify.success('Categoría eliminada');
+          this.list.reload();
+        },
+        error: (error: unknown) => this.notify.error(error, 'No se eliminó la categoría'),
+      });
   }
 }

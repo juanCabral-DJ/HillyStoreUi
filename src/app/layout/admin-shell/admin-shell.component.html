@@ -1,11 +1,7 @@
 <div class="hs-admin-layout" [class.hs-admin-layout--sidebar-open]="sidebarOpen()">
   <!-- Backdrop móvil para cerrar sidebar -->
   @if (sidebarOpen()) {
-    <div
-      class="hs-admin-backdrop"
-      (click)="closeSidebar()"
-      aria-hidden="true"
-    ></div>
+    <div class="hs-admin-backdrop" (click)="closeSidebar()" aria-hidden="true"></div>
   }
 
   <!-- Barra Lateral (Sidebar) -->

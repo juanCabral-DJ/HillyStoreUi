@@ -27,3 +27,18 @@ export const AUTH_TOKEN_PROVIDER = new InjectionToken<() => string | null>('AUTH
   providedIn: 'root',
   factory: () => () => null,
 });
+
+/** Qué hacer cuando el backend rechaza el token del panel (401). Lo conecta `provideAuth()`. */
+export const SESSION_EXPIRED_HANDLER = new InjectionToken<() => void>('SESSION_EXPIRED_HANDLER', {
+  providedIn: 'root',
+  factory: () => () => undefined,
+});
+
+/**
+ * Indica si se puede consultar la API desde el entorno actual.
+ * Es falso solo en el servidor cuando falta API_URL: la página queda cargando y la completa el navegador.
+ */
+export const API_REACHABLE = new InjectionToken<boolean>('API_REACHABLE', {
+  providedIn: 'root',
+  factory: () => true,
+});

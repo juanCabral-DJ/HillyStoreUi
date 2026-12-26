@@ -1,24 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { stubBrowserApis } from '../testing/fixtures';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter([])],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
+  it('should render the routed page and the toast container', () => {
+    stubBrowserApis();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), MessageService] });
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should have title signal set to HillyStoreUI', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app['title']()).toBe('HillyStoreUI');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('router-outlet')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('p-toast')).not.toBeNull();
   });
 });

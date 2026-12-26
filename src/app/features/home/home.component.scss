@@ -1,5 +1,15 @@
+/* En línea, ResizeObserver no mediría el crecimiento de la página */
+:host {
+  display: block;
+}
+
 .hs-home {
   display: flex;
   flex-direction: column;
   width: 100%;
+}
+
+/* Reserva espacio para que la página no salte al cargar cada sección */
+.hs-section-placeholder {
+  min-height: 40rem;
 }

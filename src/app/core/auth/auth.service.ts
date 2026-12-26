@@ -44,7 +44,7 @@ export class AuthService {
         };
         this.session.set(stored);
         this.platform.setStorageItem(STORAGE_KEY, JSON.stringify(stored));
-      })
+      }),
     );
   }
 
@@ -54,6 +54,15 @@ export class AuthService {
     if (redirectToLogin) {
       void this.router.navigate(['/admin/login']);
     }
+  }
+
+  /** El backend rechazó el token: vuelve al login y conserva la página para regresar a ella. */
+  expireSession(): void {
+    if (!this.session()) return; // varias peticiones pueden fallar a la vez
+    this.logout(false);
+    void this.router.navigate(['/admin/login'], {
+      queryParams: { returnUrl: this.router.url, expired: 1 },
+    });
   }
 
   private restoreSession(): StoredSession | null {

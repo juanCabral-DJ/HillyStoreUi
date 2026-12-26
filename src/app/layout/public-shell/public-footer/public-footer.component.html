@@ -13,7 +13,7 @@
 
     <!-- Columna 2: Navegación -->
     <div class="hs-footer__col">
-      <h3 class="hs-footer__title">Explorar</h3>
+      <h2 class="hs-footer__title">Explorar</h2>
       <ul class="hs-footer__links">
         <li><a routerLink="/pedidos-shein">Pedidos Shein</a></li>
         <li><a routerLink="/catalogo">Catálogo en stock</a></li>
@@ -24,12 +24,17 @@
 
     <!-- Columna 3: Ubicación, horario y redes -->
     <div class="hs-footer__col">
-      <h3 class="hs-footer__title">Visítanos</h3>
-      <p class="hs-footer__info">📍 {{ settings().address }}</p>
+      <h2 class="hs-footer__title">Visítanos</h2>
       <p class="hs-footer__info">
-        🕘 Horario: {{ settings().opensAt }} – {{ settings().closesAt }}
+        <i class="pi pi-map-marker" aria-hidden="true"></i> {{ settings().address }}
       </p>
-      <p class="hs-footer__info">💳 Pagos en efectivo o transferencia (RD$)</p>
+      <p class="hs-footer__info">
+        <i class="pi pi-clock" aria-hidden="true"></i> Lunes a sábado:
+        {{ settingsService.hoursRange() }}
+      </p>
+      <p class="hs-footer__info">
+        <i class="pi pi-wallet" aria-hidden="true"></i> Pagos en efectivo o transferencia (RD$)
+      </p>
 
       @if (hasSocials()) {
         <div class="hs-footer__socials">
@@ -53,9 +58,9 @@
               Facebook
             </a>
           }
-          @if (settings().tiktokUrl) {
+          @if (settings().tikTokUrl) {
             <a
-              [href]="settings().tiktokUrl!"
+              [href]="settings().tikTokUrl!"
               target="_blank"
               rel="noopener noreferrer"
               class="hs-footer__social-pill"

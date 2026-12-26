@@ -1,64 +1,43 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionHeader,
-  AccordionPanel,
-} from 'primeng/accordion';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { AnimateOnScroll } from 'primeng/animateonscroll';
-import { ApiClient } from '../../../../core/api';
+import { Skeleton } from 'primeng/skeleton';
+import { SettingsService } from '../../../../core/settings';
 import { WhatsappService } from '../../../../core/whatsapp';
 import { FaqDto } from '../../../../shared/contracts';
+import { LoadErrorComponent } from '../../../../shared/ui';
+import { LoadState, fillStoreTokens } from '../../../../shared/utils';
 
 @Component({
   selector: 'app-faq-accordion',
   standalone: true,
-  imports: [
-    CommonModule,
-    Accordion,
-    AccordionPanel,
-    AccordionHeader,
-    AccordionContent,
-    AnimateOnScroll,
-  ],
+  imports: [AnimateOnScroll, Skeleton, LoadErrorComponent],
   templateUrl: './faq-accordion.component.html',
   styleUrl: './faq-accordion.component.scss',
 })
-export class FaqAccordionComponent implements OnInit {
-  private readonly api = inject(ApiClient);
+export class FaqAccordionComponent {
   private readonly whatsapp = inject(WhatsappService);
 
-  readonly faqs = signal<FaqDto[]>([]);
-  readonly activeValue = signal<string>('0');
-  readonly loading = signal<boolean>(true);
+  private readonly settings = inject(SettingsService);
 
-  ngOnInit(): void {
-    this.fetchFaqs();
-  }
+  readonly state = input.required<LoadState<FaqDto[]>>();
+  readonly retry = output<void>();
 
-  fetchFaqs(): void {
-    this.loading.set(true);
-    this.api.getFaqs().subscribe({
-      next: (items) => {
-        if (items) {
-          this.faqs.set(items.filter((f) => f.isActive).sort((a, b) => a.sortOrder - b.sortOrder));
-        } else {
-          this.faqs.set([]);
-        }
-        this.loading.set(false);
-      },
-      error: () => {
-        this.faqs.set([]);
-        this.loading.set(false);
-      },
-    });
-  }
+  protected readonly faqs = computed(() => {
+    const state = this.state();
+    if (state.status !== 'ready') return [];
+    const tokens = {
+      anticipo: `${this.settings.depositPercentage()}%`,
+      dias: this.settings.sheinDaysRange(),
+    };
+    return state.data
+      .filter((faq) => faq.isActive)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((faq) => ({ ...faq, answer: fillStoreTokens(faq.answer, tokens) }));
+  });
 
   onAskCustomQuestion(): void {
     this.whatsapp.openGeneralInquiry(
-      '¡Hola HillyStore! Tengo una pregunta sobre sus prendas y pedidos que me gustaría consultar.'
+      '¡Hola HillyStore! Tengo una pregunta sobre sus prendas y pedidos que me gustaría consultar.',
     );
   }
 }
-

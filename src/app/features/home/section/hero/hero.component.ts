@@ -1,12 +1,19 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SettingsService, WhatsappService } from '../../../../core';
-import { NgOptimizedImage } from '@angular/common';
+import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
+
+const HERO_FULL_WIDTH = 825;
+
+/** Versiones WebP generadas en public/images: hero-340.webp … hero-825.webp */
+const heroLoader = ({ src, width }: ImageLoaderConfig) =>
+  `/images/${src}-${width ?? HERO_FULL_WIDTH}.webp`;
 
 @Component({
   selector: 'app-hero',
   standalone: true,
   imports: [RouterLink, NgOptimizedImage],
+  providers: [{ provide: IMAGE_LOADER, useValue: heroLoader }],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })

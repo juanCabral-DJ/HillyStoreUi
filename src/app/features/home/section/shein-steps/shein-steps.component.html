@@ -1,4 +1,4 @@
-<section class="hs-shein-steps" id="como-pedir">
+<section class="hs-shein-steps">
   <div class="hs-container">
     <!-- Encabezado de la sección -->
     <div
@@ -7,63 +7,53 @@
       enterClass="hs-enter-fade-up"
       [once]="true"
     >
-      <span class="hs-shein-steps__badge">PEDIDOS POR ENCARGO</span>
       <h2 class="hs-shein-steps__title">¿Cómo pedir de Shein a Baní?</h2>
       <p class="hs-shein-steps__subtitle">
-        Sin necesidad de tarjetas internacionales ni casilleros. Te lo traemos a Baní
-        con solo el {{ settings().depositPercentage }}% de anticipo y entrega en
-        {{ settingsService.sheinDaysRange() }}.
+        Sin tarjeta internacional ni casillero. Llega en {{ settingsService.sheinDaysRange() }}.
       </p>
     </div>
 
-    <!-- Grilla de pasos -->
-    <div class="hs-shein-steps__grid">
-      @for (step of steps; track step.num) {
-        <div
-          class="hs-step-card"
-          pAnimateOnScroll
-          enterClass="hs-enter-fade-up"
-          [once]="true"
-        >
+    <!-- Pasos: una sola tarjeta en teléfono, cuatro columnas en escritorio -->
+    <ol class="hs-shein-steps__grid">
+      @for (step of steps(); track step.num) {
+        <li class="hs-step-card">
           <div class="hs-step-card__top">
-            <span class="hs-step-card__num">{{ step.num }}</span>
-            <span class="hs-step-card__icon" aria-hidden="true">{{ step.icon }}</span>
+            <span class="hs-step-card__num" aria-hidden="true">{{ step.num }}</span>
+            <i class="hs-step-card__icon" [class]="step.icon" aria-hidden="true"></i>
           </div>
 
           <h3 class="hs-step-card__title">{{ step.title }}</h3>
           <p class="hs-step-card__desc">{{ step.desc }}</p>
-        </div>
+        </li>
       }
+    </ol>
+
+    <div class="hs-shein-steps__cta">
+      <a routerLink="/pedidos-shein" class="hs-pill-btn">
+        <span>Iniciar pedido de Shein</span>
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </a>
     </div>
 
-    <!-- Llamado a la acción inferior -->
-    <div
-      class="hs-shein-steps__footer"
-      pAnimateOnScroll
-      enterClass="hs-enter-scale"
-      [once]="true"
-    >
-      <div class="hs-shein-steps__cta-box">
-        <div class="hs-shein-steps__cta-info">
-          <strong>¿Ya tienes tus links listos?</strong>
-          <span>Envía tus artículos hoy mismo y asegura tu pedido.</span>
-        </div>
-
-        <div class="hs-shein-steps__cta-buttons">
-          <a routerLink="/pedidos-shein" class="hs-btn-primary">
-            <span>Iniciar pedido de Shein</span>
-            <span class="pi pi-arrow-right" aria-hidden="true"></span>
-          </a>
-
-          <button
-            type="button"
-            class="hs-btn-secondary"
-            (click)="onConsultWhatsApp()"
-          >
-            <span>Preguntar por WhatsApp</span>
-          </button>
-        </div>
-      </div>
+    <!-- Pagos y entregas -->
+    <div id="entregas-pagos" class="hs-delivery">
+      <h3 class="hs-delivery__title">Pagos y entregas</h3>
+      <ul class="hs-delivery__list">
+        @for (item of delivery; track item.id) {
+          <li class="hs-delivery__item">
+            <i class="hs-delivery__icon" [class]="item.icon" aria-hidden="true"></i>
+            <div>
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.description }}</p>
+              @if (item.id === 'pagos') {
+                <button type="button" class="hs-delivery__link" (click)="onConsultPayment()">
+                  Pedir número de cuenta
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
     </div>
   </div>
 </section>

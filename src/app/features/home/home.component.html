@@ -1,22 +1,44 @@
+<!--
+  Las secciones bajo la primera pantalla se renderizan en el servidor y su JavaScript
+  se descarga solo cuando el visitante llega a ellas (hydrate on viewport).
+  Los id viven aquí para que las anclas del menú existan siempre.
+-->
 <div class="hs-home">
-  <!-- Sección 1: Hero -->
   <app-hero />
 
-  <!-- Sección 2: Pasos de Shein (50% anticipo) -->
-  <app-shein-steps />
+  <div id="en-stock">
+    @defer (on immediate; hydrate on viewport) {
+      <app-stock-carousel [state]="featured.state()" (retry)="featured.reload()" />
+    } @placeholder {
+      <div class="hs-section-placeholder"></div>
+    }
+  </div>
 
-  <!-- Sección 3: Carrusel de prendas destacadas en stock -->
-  <app-stock-carousel />
+  <div id="categorias">
+    @defer (on immediate; hydrate on viewport) {
+      <app-categories [state]="categories.state()" (retry)="categories.reload()" />
+    } @placeholder {
+      <div class="hs-section-placeholder"></div>
+    }
+  </div>
 
-  <!-- Sección 4: Categorías Rápidas -->
-  <app-categories />
+  <div id="como-pedir">
+    <app-shein-steps />
+  </div>
 
-  <!-- Sección 5: Pagos y Entregas -->
-  <app-delivery-info />
+  <div id="preguntas-frecuentes">
+    @defer (on immediate; hydrate on viewport) {
+      <app-faq-accordion [state]="faqs.state()" (retry)="faqs.reload()" />
+    } @placeholder {
+      <div class="hs-section-placeholder"></div>
+    }
+  </div>
 
-  <!-- Sección 6: Preguntas Frecuentes -->
-  <app-faq-accordion />
-
-  <!-- Sección 7: Visítanos en Baní -->
-  <app-store-location />
+  <div id="visitanos">
+    @defer (on immediate; hydrate on viewport) {
+      <app-store-location />
+    } @placeholder {
+      <div class="hs-section-placeholder"></div>
+    }
+  </div>
 </div>

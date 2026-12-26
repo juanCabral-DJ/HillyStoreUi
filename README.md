@@ -12,6 +12,28 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+La API se espera en `http://localhost:5000` durante el desarrollo.
+
+## Producción
+
+```bash
+npm ci
+npm run build
+node dist/HillyStoreUI/server/server.mjs
+```
+
+El servidor de Node entrega la tienda y reenvía `/api` y `/uploads` al backend, así que el navegador
+solo habla con un dominio. Se configura con variables de entorno:
+
+| Variable        | Obligatoria | Uso                                                                                        |
+| --------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| `API_URL`       | Sí          | Dirección del backend, por ejemplo `https://mi-api.onrender.com`. Sin ella no hay catálogo |
+| `SITE_URL`      | Recomendada | Dirección pública de la tienda; se usa en `robots.txt` y `sitemap.xml`                     |
+| `ALLOWED_HOSTS` | Según host  | Dominios propios permitidos, separados por comas                                           |
+| `PORT`          | No          | Puerto del servidor (4000 si no se indica)                                                 |
+
+Son variables de ejecución: al cambiarlas basta con reiniciar, no hay que recompilar.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

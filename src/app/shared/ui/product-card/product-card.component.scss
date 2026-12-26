@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-border);
+  border-radius: 1.25rem;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.14);
+  }
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--hs-surface-muted);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+}
+
+.badges {
+  position: absolute;
+  inset: 0.6rem 0.6rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.9rem;
+}
+
+.category {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--p-primary-color);
+}
+
+.title {
+  display: -webkit-box;
+  margin: 0.2rem 0 0.5rem;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--hs-text);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.sizes {
+  margin: 0 0 0.65rem;
+  font-size: 0.875rem;
+  color: var(--hs-text-muted);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--hs-border);
+}
+
+.price {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--hs-text);
+
+  small {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--hs-text-muted);
+  }
+}
+
+/* Dos por fila en el teléfono: lo esencial y el botón a todo el ancho */
+@container (max-width: 220px) {
+  .audience {
+    display: none;
+  }
+
+  .body {
+    padding: 0.7rem;
+  }
+
+  .title {
+    font-size: 0.875rem;
+  }
+
+  .price {
+    font-size: 1.05rem;
+  }
+
+  .hs-wa-btn {
+    width: 100%;
+    padding: 0 0.5rem;
+  }
+}
