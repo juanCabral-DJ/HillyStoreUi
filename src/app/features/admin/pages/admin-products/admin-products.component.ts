@@ -151,6 +151,15 @@ export class AdminProductsComponent {
   protected readonly maxSizeLength = MAX_SIZE_LENGTH;
   protected readonly maxName = MAX_NAME;
   protected readonly placeholder = PRODUCT_PLACEHOLDER;
+  /** Categorías del público elegido; al editar se conserva la que la prenda ya tenía */
+  readonly formCategories = computed(() => {
+    const audience = this.formAudience();
+    const editing = this.editing();
+    const currentId = editing?.audience === audience ? editing.categoryId : null;
+    return this.categories().filter(
+      (c) => !c.audience || c.audience === audience || c.id === currentId,
+    );
+  });
   protected readonly categoryUsesSizes = computed(
     () => this.categories().find((c) => c.id === this.formCategoryId())?.usesSizes ?? true,
   );
@@ -172,8 +181,7 @@ export class AdminProductsComponent {
   }
 
   openCreateModal(): void {
-    const category = this.categories()[0];
-    if (!category) {
+    if (this.categories().length === 0) {
       this.categoriesLoad.reload();
       this.notify.warn(
         'Falta una categoría',
@@ -189,7 +197,7 @@ export class AdminProductsComponent {
     this.formIsAvailable.set(true);
     this.formIsFeatured.set(false);
     this.formSizes.set([]);
-    this.onCategoryChange(category.id);
+    this.onCategoryChange(this.formCategories()[0]?.id ?? null);
     this.openModal();
   }
 
@@ -219,7 +227,15 @@ export class AdminProductsComponent {
     if (!this.saving()) this.isModalOpen.set(false);
   }
 
-  onCategoryChange(id: number): void {
+  onAudienceChange(audience: Audience): void {
+    this.formAudience.set(audience);
+    // Sin elegir otra por su cuenta: la prenda acabaría en una categoría equivocada
+    if (!this.formCategories().some((c) => c.id === this.formCategoryId())) {
+      this.formCategoryId.set(null);
+    }
+  }
+
+  onCategoryChange(id: number | null): void {
     this.formCategoryId.set(id);
     if (this.categoryUsesSizes() && this.formSizes().length === 0) {
       this.formSizes.set(DEFAULT_SIZES.map((label) => ({ label, inStock: true })));

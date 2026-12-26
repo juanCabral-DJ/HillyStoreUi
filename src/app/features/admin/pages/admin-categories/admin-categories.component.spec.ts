@@ -80,6 +80,19 @@ describe('AdminCategoriesComponent', () => {
     expect(api.updateCategory.mock.calls[0][1]).toMatchObject({ imageUrl: '' });
   });
 
+  it('should not lose the audience when editing something else', () => {
+    const page = create();
+    page.openModal({ ...category, audience: 'Hombres' });
+    page.saveCategory();
+    expect(api.updateCategory.mock.calls[0][1]).toMatchObject({ audience: 'Hombres' });
+  });
+  it('should send null for both audiences when the server does not know the field', () => {
+    const page = create();
+    page.openModal(category);
+    page.saveCategory();
+    expect(api.updateCategory.mock.calls[0][1]).toMatchObject({ audience: null });
+  });
+
   it('should reject an empty name', () => {
     const page = create();
     page.openModal(null);

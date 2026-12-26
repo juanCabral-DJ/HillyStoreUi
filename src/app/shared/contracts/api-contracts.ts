@@ -51,6 +51,8 @@ export interface CategoryDto {
   sortOrder: number;
   isActive: boolean;
   imageUrl?: string | null;
+  /** Público de la categoría; vacío = mujeres y hombres */
+  audience?: Audience | null;
 }
 
 export interface UpsertCategoryRequest {
@@ -59,6 +61,8 @@ export interface UpsertCategoryRequest {
   usesSizes: boolean;
   sortOrder: number;
   isActive: boolean;
+  /** null = mujeres y hombres */
+  audience: Audience | null;
   /** Omitido conserva la foto; cadena vacía la quita. */
   imageUrl?: string;
 }

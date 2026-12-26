@@ -27,6 +27,7 @@
             <th>Orden</th>
             <th>Foto</th>
             <th>Nombre</th>
+            <th>Público</th>
             <th>Tallas</th>
             <th>Estado</th>
             <th class="text-right">Acciones</th>
@@ -58,6 +59,7 @@
               <td class="hs-cell-name">
                 <strong class="hs-cat-name">{{ c.name }}</strong>
               </td>
+              <td>{{ c.audience ?? 'Ambos' }}</td>
               <td>
                 <span class="hs-uses-sizes-tag">
                   {{ c.usesSizes ? 'Maneja tallas (S, M, L...)' : 'Talla única / Accesorios' }}
@@ -93,7 +95,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="hs-table-empty-cell">
+              <td colspan="7" class="hs-table-empty-cell">
                 Aún no hay categorías. Crea la primera.
               </td>
             </tr>
@@ -123,6 +125,15 @@
           placeholder="Ej. Vestidos, Pantalones..."
           [(ngModel)]="formName"
         />
+      </div>
+
+      <div class="hs-field">
+        <label class="hs-label" for="catAudience">Público</label>
+        <select id="catAudience" class="hs-select" [(ngModel)]="formAudience">
+          <option [ngValue]="null">Mujeres y hombres</option>
+          <option value="Mujeres">Solo mujeres</option>
+          <option value="Hombres">Solo hombres</option>
+        </select>
       </div>
 
       <div class="hs-field" role="group" aria-labelledby="catPhotoLabel">

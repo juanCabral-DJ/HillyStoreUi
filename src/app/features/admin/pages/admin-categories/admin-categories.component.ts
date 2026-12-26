@@ -6,7 +6,7 @@ import { finalize, of, switchMap } from 'rxjs';
 import { ApiClient, getApiErrorMessage } from '../../../../core/api';
 import { NotifyService } from '../../../../core/notify';
 import { SeoService } from '../../../../core/seo';
-import { CategoryDto, UpsertCategoryRequest } from '../../../../shared/contracts';
+import { Audience, CategoryDto, UpsertCategoryRequest } from '../../../../shared/contracts';
 import {
   ConfirmDialogComponent,
   ImgFallbackDirective,
@@ -46,6 +46,7 @@ export class AdminCategoriesComponent {
   readonly formError = signal<string | null>(null);
   readonly editing = signal<CategoryDto | null>(null);
   readonly formName = signal('');
+  readonly formAudience = signal<Audience | null>(null);
   readonly formUsesSizes = signal(true);
   readonly formSortOrder = signal<number | null>(1);
   readonly formIsActive = signal(true);
@@ -65,6 +66,7 @@ export class AdminCategoriesComponent {
   openModal(category: CategoryDto | null): void {
     this.editing.set(category);
     this.formName.set(category?.name ?? '');
+    this.formAudience.set(category?.audience ?? null);
     this.formUsesSizes.set(category?.usesSizes ?? true);
     this.formSortOrder.set(category?.sortOrder ?? this.categories().length + 1);
     this.formIsActive.set(category?.isActive ?? true);
@@ -92,6 +94,7 @@ export class AdminCategoriesComponent {
       name,
       // Sin slug el servidor lo recalcula con el nombre y rompería los enlaces ya compartidos
       ...(editing ? { slug: editing.slug } : {}),
+      audience: this.formAudience(),
       usesSizes: this.formUsesSizes(),
       sortOrder: this.formSortOrder() ?? 0,
       isActive: this.formIsActive(),

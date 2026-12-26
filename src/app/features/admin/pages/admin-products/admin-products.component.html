@@ -232,7 +232,12 @@
 
         <div class="hs-field">
           <label class="hs-label" for="prodAudience">Audiencia *</label>
-          <select id="prodAudience" class="hs-select" [(ngModel)]="formAudience">
+          <select
+            id="prodAudience"
+            class="hs-select"
+            [ngModel]="formAudience()"
+            (ngModelChange)="onAudienceChange($event)"
+          >
             <option value="Mujeres">Mujeres</option>
             <option value="Hombres">Hombres</option>
           </select>
@@ -246,7 +251,12 @@
             [ngModel]="formCategoryId()"
             (ngModelChange)="onCategoryChange($event)"
           >
-            @for (c of categories(); track c.id) {
+            <option [ngValue]="null" disabled>
+              {{
+                formCategories().length ? 'Elige una categoría' : 'No hay para ' + formAudience()
+              }}
+            </option>
+            @for (c of formCategories(); track c.id) {
               <option [ngValue]="c.id">
                 {{ c.name }}{{ !c.usesSizes ? ' (Sin tallas)' : '' }}
               </option>

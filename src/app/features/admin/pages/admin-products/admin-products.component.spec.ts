@@ -122,6 +122,62 @@ describe('AdminProductsComponent', () => {
     expect(page.formSizes()).toEqual([{ label: '2XL', inStock: true }]);
   });
 
+  describe('categories by audience', () => {
+    const cat = (id: number, audience?: 'Mujeres' | 'Hombres' | null) => ({
+      id,
+      name: `Categoría ${id}`,
+      slug: `c-${id}`,
+      usesSizes: true,
+      sortOrder: id,
+      isActive: true,
+      audience,
+    });
+    const ids = (page: AdminProductsComponent) => page.formCategories().map((c) => c.id);
+    beforeEach(() =>
+      api.getAdminCategories.mockReturnValue(
+        of([cat(1, 'Mujeres'), cat(2, 'Hombres'), cat(3, null), cat(4)]),
+      ),
+    );
+
+    it('should list only the categories of the chosen audience and the shared ones', () => {
+      const page = create();
+      page.openCreateModal();
+      expect(ids(page)).toEqual([1, 3, 4]);
+      page.onAudienceChange('Hombres');
+      expect(ids(page)).toEqual([2, 3, 4]);
+    });
+    it('should keep a shared category when the audience changes', () => {
+      const page = create();
+      page.openCreateModal();
+      page.onCategoryChange(3);
+      page.onAudienceChange('Hombres');
+      expect(page.formCategoryId()).toBe(3);
+    });
+    it('should ask for another category when the chosen one does not apply', () => {
+      const page = create();
+      fillNew(page);
+      page.onAudienceChange('Hombres');
+      expect(page.formCategoryId()).toBeNull();
+      page.saveProduct();
+      expect(api.createProduct).not.toHaveBeenCalled();
+      expect(page.formError()).toContain('categoría');
+    });
+    it('should not drop the category of an older product that does not match', () => {
+      const page = create();
+      page.openEditModal(detail({ audience: 'Hombres', categoryId: 1 }));
+      expect(ids(page)).toEqual([1, 2, 3, 4]);
+      page.saveProduct();
+      expect(api.updateProduct.mock.calls[0][1]).toMatchObject({ categoryId: 1 });
+    });
+    it('should open without a category when none applies', () => {
+      api.getAdminCategories.mockReturnValue(of([cat(2, 'Hombres')]));
+      const page = create();
+      page.openCreateModal();
+      expect(page.isModalOpen()).toBe(true);
+      expect(page.formCategoryId()).toBeNull();
+    });
+  });
+
   it('should keep the form open with the data when saving fails', () => {
     api.createProduct.mockReturnValue(throwError(() => apiError(500, 'Base de datos caída')));
     const page = create();
