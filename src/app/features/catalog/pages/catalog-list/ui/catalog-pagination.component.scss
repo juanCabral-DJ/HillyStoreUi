@@ -1,0 +1,32 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+.hs-page-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  background: var(--hs-card-bg);
+  border: 1px solid var(--hs-card-border);
+  color: var(--hs-text-title);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.hs-page-indicator {
+  font-size: 0.875rem;
+  color: var(--hs-text-muted);
+}

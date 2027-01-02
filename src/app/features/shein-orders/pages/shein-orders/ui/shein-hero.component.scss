@@ -1,0 +1,30 @@
+:host {
+  text-align: center;
+
+  h1 {
+    margin: 0;
+    font-family: var(--hs-font-display);
+    font-size: clamp(1.65rem, 3.5vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--hs-text);
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--hs-text-muted);
+  }
+}
+
+.hs-shein-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--p-primary-color);
+}

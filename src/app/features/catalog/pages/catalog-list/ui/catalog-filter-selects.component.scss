@@ -1,0 +1,77 @@
+:host {
+  display: flex;
+  gap: 0.5rem;
+
+  @media (min-width: 768px) {
+    gap: 0.75rem;
+  }
+}
+
+.hs-select {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--hs-chip-border);
+  border-radius: 9999px;
+  background: var(--hs-card-bg);
+  color: var(--hs-text-title);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  @media (min-width: 768px) {
+    flex: none;
+    max-width: 13rem;
+    padding: 0 1.1rem;
+  }
+
+  // Si falta sitio solo se recorta la categoría, que es el texto largo
+  &:nth-child(2) {
+    flex-shrink: 1;
+  }
+
+  &:hover,
+  &--active {
+    border-color: var(--p-primary-color);
+  }
+
+  &--active {
+    color: var(--p-primary-color);
+    background: var(--hs-primary-soft);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+
+  &__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  i {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+  }
+
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    font-size: 1rem; // menos de 16px hace zoom en iPhone
+    cursor: pointer;
+  }
+
+  option {
+    background: var(--hs-card-bg);
+    color: var(--hs-text-title);
+  }
+}

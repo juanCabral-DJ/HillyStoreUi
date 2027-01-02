@@ -1,0 +1,13 @@
+<nav class="hs-breadcrumbs" aria-label="Ruta de navegación">
+  <a routerLink="/" class="hs-crumb">Inicio</a>
+  <i class="pi pi-chevron-right hs-crumb-sep" aria-hidden="true"></i>
+  <a routerLink="/catalogo" class="hs-crumb">Catálogo</a>
+  @if (product(); as product) {
+    <i class="pi pi-chevron-right hs-crumb-sep" aria-hidden="true"></i>
+    <a routerLink="/catalogo" [queryParams]="{ categoria: product.categorySlug }" class="hs-crumb">
+      {{ product.categoryName }}
+    </a>
+    <i class="pi pi-chevron-right hs-crumb-sep" aria-hidden="true"></i>
+    <span class="hs-crumb hs-crumb--active" aria-current="page">{{ product.name }}</span>
+  }
+</nav>

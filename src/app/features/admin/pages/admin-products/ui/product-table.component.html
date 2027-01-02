@@ -1,0 +1,82 @@
+<table class="hs-table">
+  <thead>
+    <tr>
+      <th>Prenda</th>
+      <th>Audiencia</th>
+      <th>Categoría</th>
+      <th>Precio</th>
+      <th>Disponibilidad</th>
+      <th>Destacada</th>
+      <th class="text-right">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (p of products(); track p.id) {
+      <tr>
+        <td class="hs-cell-main">
+          <div class="hs-prod-cell">
+            <img
+              [src]="p.images[0]?.url || placeholder"
+              alt=""
+              class="hs-prod-thumb"
+              loading="lazy"
+              hsImgFallback
+            />
+            <div>
+              <strong class="hs-prod-name">{{ p.name }}</strong>
+              <span class="hs-prod-sizes">Tallas: {{ sizeLabels(p) }}</span>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span
+            class="hs-badge"
+            [class.hs-badge--women]="p.audience === 'Mujeres'"
+            [class.hs-badge--men]="p.audience === 'Hombres'"
+          >
+            {{ p.audience }}
+          </span>
+        </td>
+        <td>
+          <span class="hs-cat-tag">{{ p.categoryName }}</span>
+        </td>
+        <td>
+          <strong class="hs-prod-price">RD$ {{ p.price | number: '1.0-0' }}</strong>
+        </td>
+        <td>
+          <button
+            type="button"
+            class="hs-stock-toggle-btn"
+            [class.hs-stock-toggle-btn--available]="p.isAvailable"
+            (click)="availabilityToggled.emit(p)"
+            [disabled]="togglingId() === p.id"
+            role="switch"
+            [attr.aria-checked]="p.isAvailable"
+            [attr.aria-label]="p.name + ' disponible'"
+            [title]="p.isAvailable ? 'Marcar como agotada' : 'Marcar como disponible'"
+          >
+            <span class="hs-dot"></span>
+            <span>{{ p.isAvailable ? 'En Stock' : 'Agotada' }}</span>
+          </button>
+        </td>
+        <td [class.hs-cell-empty]="!p.isFeatured">
+          @if (p.isFeatured) {
+            <span class="hs-star-tag" title="Aparece en carrusel de inicio">
+              <i class="pi pi-star-fill" aria-hidden="true"></i> Destacada
+            </span>
+          } @else {
+            <span class="hs-star-off">—</span>
+          }
+        </td>
+        <td class="text-right">
+          <hs-row-actions
+            kind="prenda"
+            [name]="p.name"
+            (edit)="edit.emit(p)"
+            (remove)="remove.emit(p)"
+          />
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

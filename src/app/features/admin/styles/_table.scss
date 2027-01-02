@@ -1,0 +1,109 @@
+// Tablas del panel. `table-as-cards` las convierte en tarjetas en el teléfono.
+/* Teléfono: cada fila de la tabla pasa a ser una tarjeta, sin desplazar a los lados */
+@mixin table-as-cards {
+  @media (max-width: 767px) {
+    .hs-table-container {
+      overflow: visible;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .hs-table,
+    .hs-table tbody {
+      display: block;
+    }
+
+    .hs-table thead {
+      display: none;
+    }
+
+    .hs-table tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 0.85rem;
+      margin-bottom: 0.75rem;
+      padding: 0.9rem;
+      border: 1px solid var(--hs-border);
+      border-radius: 1rem;
+      background: var(--hs-surface);
+    }
+
+    .hs-table td {
+      padding: 0;
+      border: 0;
+
+      &.hs-cell-main {
+        flex: 1 1 100%;
+      }
+
+      &.hs-cell-name {
+        flex: 1;
+      }
+
+      &:last-child:not(:only-child) {
+        margin-left: auto;
+      }
+    }
+  }
+}
+
+/* Table Container */
+.hs-table-container {
+  background: var(--hs-surface);
+  border-radius: 1rem;
+  border: 1px solid var(--hs-border);
+  overflow-x: auto;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04);
+}
+
+.hs-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+
+  th {
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    color: var(--hs-text-muted);
+    border-bottom: 1px solid var(--hs-border);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--hs-border);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background-color: var(--hs-surface-muted);
+  }
+}
+
+.text-right {
+  text-align: right;
+}
+
+.hs-table-empty-cell {
+  text-align: center;
+  color: var(--hs-text-muted);
+}
+
+.hs-table-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--hs-text-muted);
+
+  i {
+    font-size: 1.75rem;
+  }
+}

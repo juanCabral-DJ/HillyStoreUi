@@ -1,0 +1,22 @@
+@for (faq of faqs(); track faq.id) {
+  <div class="hs-faq-card">
+    <div class="hs-faq-card__header">
+      <div class="hs-faq-title-wrap">
+        <span class="hs-order-badge">#{{ faq.sortOrder }}</span>
+        <h2 class="hs-faq-question">{{ faq.question }}</h2>
+      </div>
+      <div class="hs-faq-actions">
+        <hs-status-pill [active]="faq.isActive" />
+        <hs-row-actions
+          kind="pregunta"
+          [name]="faq.question"
+          (edit)="edit.emit(faq)"
+          (remove)="remove.emit(faq)"
+        />
+      </div>
+    </div>
+    <p class="hs-faq-answer">{{ faq.answer }}</p>
+  </div>
+} @empty {
+  <p class="hs-faq-answer">Aún no hay preguntas. Crea la primera.</p>
+}

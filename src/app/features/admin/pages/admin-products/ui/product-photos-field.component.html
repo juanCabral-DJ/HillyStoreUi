@@ -1,0 +1,50 @@
+<div class="hs-field" role="group" aria-labelledby="prodPhotoLabel">
+  <span class="hs-label" id="prodPhotoLabel">Fotos de la prenda</span>
+  @if (gallery().length > 0) {
+    <ul class="hs-gallery">
+      @for (img of gallery(); track img.id; let i = $index) {
+        <li class="hs-gallery__item">
+          <img [src]="img.url" [alt]="'Foto ' + (i + 1)" hsImgFallback />
+          <button
+            type="button"
+            class="hs-gallery__btn"
+            [class.hs-gallery__btn--main]="mainId() === img.id"
+            [attr.aria-pressed]="mainId() === img.id"
+            [attr.aria-label]="'Usar la foto ' + (i + 1) + ' como principal'"
+            [disabled]="busy()"
+            (click)="patch({ primaryId: img.id })"
+          >
+            {{ mainId() === img.id ? 'Principal' : 'Hacer principal' }}
+          </button>
+          <button
+            type="button"
+            class="hs-gallery__btn hs-gallery__btn--delete"
+            [attr.aria-label]="'Eliminar la foto ' + (i + 1)"
+            [disabled]="busy()"
+            (click)="remove(img.id)"
+          >
+            Eliminar
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  @if (changes().removedIds.length > 0) {
+    <p class="hs-gallery-notice" role="status">
+      Fotos que se eliminarán al guardar: {{ changes().removedIds.length }}
+      <button type="button" class="hs-gallery__btn" (click)="patch({ removedIds: [] })">
+        Deshacer
+      </button>
+    </p>
+  }
+  <hs-image-picker [file]="changes().file" (fileChange)="patch({ file: $event })" />
+  @if (changes().file && gallery().length > 0) {
+    <span class="hs-hint">
+      {{
+        changes().primaryId === null
+          ? 'La foto nueva será la principal.'
+          : 'La foto nueva se añadirá a la galería.'
+      }}
+    </span>
+  }
+</div>

@@ -1,0 +1,42 @@
+@use './shein-fields';
+@use './shein-text-button';
+@use './shein-details';
+
+:host {
+  display: block;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: var(--hs-surface-muted);
+
+  .hs-shein-add__row {
+    display: flex;
+    gap: 0.5rem;
+
+    input {
+      flex: 1;
+      min-height: 3rem;
+    }
+
+    .hs-pill-btn {
+      flex-shrink: 0;
+      padding: 0 1.1rem;
+    }
+  }
+}
+
+app-shein-note {
+  margin-top: 0.75rem;
+}
+
+.hs-shein-help {
+  margin: 0.35rem 0 -0.5rem;
+
+  ol {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    list-style: decimal;
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: var(--hs-text-muted);
+  }
+}

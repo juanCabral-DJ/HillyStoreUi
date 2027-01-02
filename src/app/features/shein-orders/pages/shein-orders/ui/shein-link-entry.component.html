@@ -1,0 +1,51 @@
+<label for="sheinLink">Link o código de la prenda</label>
+<div class="hs-shein-add__row">
+  <input
+    #entryInput
+    id="sheinLink"
+    type="text"
+    inputmode="url"
+    enterkeyhint="done"
+    autocomplete="off"
+    placeholder="Pega tus links"
+    aria-describedby="sheinLinkError"
+    [attr.aria-invalid]="error() ? true : null"
+    [(ngModel)]="entry"
+    (paste)="paste($event)"
+    (keydown.enter)="added.emit()"
+  />
+  @if (entry().trim()) {
+    <button type="button" class="hs-pill-btn" (click)="added.emit()">Agregar</button>
+  } @else {
+    <button type="button" class="hs-pill-btn" (click)="pasteAsked.emit()">
+      <i class="pi pi-clipboard" aria-hidden="true"></i> Pegar
+    </button>
+  }
+</div>
+<p id="sheinLinkError" class="hs-shein-error" role="alert">{{ error() }}</p>
+
+@if (repeatedCount() > 0) {
+  <app-shein-note>
+    {{
+      repeatedCount() === 1
+        ? 'Ese link ya está en tu pedido.'
+        : repeatedCount() + ' links ya están en tu pedido.'
+    }}
+    <ng-container actions>
+      <button type="button" class="hs-text-btn" (click)="repeatedUnits.emit()">Sumar 1</button>
+      <button type="button" class="hs-text-btn" (click)="repeatedAsNew.emit()">
+        Pedir otra talla
+      </button>
+    </ng-container>
+  </app-shein-note>
+}
+
+<!-- Abierta hasta que hay prendas -->
+<details class="hs-shein-help" [open]="helpOpen()">
+  <summary>¿Cómo copio el link? <i class="pi pi-chevron-down" aria-hidden="true"></i></summary>
+  <ol>
+    <li>Abre la prenda en la app de <strong>Shein</strong>.</li>
+    <li>Toca <strong>Compartir</strong> y luego <strong>Copiar enlace</strong>.</li>
+    <li>Vuelve aquí y toca <strong>Pegar</strong>.</li>
+  </ol>
+</details>

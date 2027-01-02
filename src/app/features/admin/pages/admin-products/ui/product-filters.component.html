@@ -1,0 +1,24 @@
+<div class="hs-search-box">
+  <i class="pi pi-search" aria-hidden="true"></i>
+  <input
+    type="search"
+    placeholder="Buscar prenda..."
+    aria-label="Buscar prenda"
+    [(ngModel)]="search"
+    class="hs-input"
+  />
+</div>
+
+<div class="hs-filter-selects">
+  <select class="hs-select" aria-label="Filtrar por audiencia" [(ngModel)]="audience">
+    <option value="Todas">Toda audiencia</option>
+    <option value="Mujeres">Mujeres</option>
+    <option value="Hombres">Hombres</option>
+  </select>
+
+  <select class="hs-select" aria-label="Filtrar por disponibilidad" [(ngModel)]="availability">
+    <option value="Todas">Todo stock</option>
+    <option value="Disponibles">Solo disponibles</option>
+    <option value="Agotadas">Solo agotadas</option>
+  </select>
+</div>

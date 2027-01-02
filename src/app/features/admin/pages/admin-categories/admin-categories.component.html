@@ -1,200 +1,52 @@
 <div class="hs-admin-page">
-  <div class="hs-page-header">
-    <div>
-      <h1 class="hs-page-title">Categorías</h1>
-      <p class="hs-page-subtitle">
-        Organiza las categorías de prendas para el catálogo público y los filtros.
-      </p>
-    </div>
-    <button type="button" class="hs-btn-primary" (click)="openModal(null)">
+  <hs-page-header
+    heading="Categorías"
+    subtitle="Organiza las categorías de prendas para el catálogo público y los filtros."
+  >
+    <button type="button" class="hs-btn-primary" (click)="store.open(null)">
       <i class="pi pi-plus" aria-hidden="true"></i>
       <span>Nueva Categoría</span>
     </button>
-  </div>
+  </hs-page-header>
 
-  <div class="hs-table-container">
-    @if (list.state().status === 'loading') {
-      <div class="hs-table-loading">
-        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-        <span>Cargando categorías...</span>
-      </div>
-    } @else if (list.state().status === 'error') {
-      <hs-load-error message="No pudimos cargar las categorías." (retry)="list.reload()" />
-    } @else {
-      <table class="hs-table">
-        <thead>
-          <tr>
-            <th>Orden</th>
-            <th>Foto</th>
-            <th>Nombre</th>
-            <th>Público</th>
-            <th>Tallas</th>
-            <th>Estado</th>
-            <th class="text-right">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (c of categories(); track c.id) {
-            <tr>
-              <td>
-                <span class="hs-order-badge">#{{ c.sortOrder }}</span>
-              </td>
-              <td>
-                <div class="hs-cat-thumbnail">
-                  @if (c.imageUrl) {
-                    <img
-                      [src]="c.imageUrl"
-                      alt=""
-                      class="hs-cat-img"
-                      loading="lazy"
-                      hsImgFallback
-                    />
-                  } @else {
-                    <div class="hs-cat-img-placeholder">
-                      <i class="pi pi-image" aria-hidden="true"></i>
-                    </div>
-                  }
-                </div>
-              </td>
-              <td class="hs-cell-name">
-                <strong class="hs-cat-name">{{ c.name }}</strong>
-              </td>
-              <td>{{ c.audience ?? 'Ambos' }}</td>
-              <td>
-                <span class="hs-uses-sizes-tag">
-                  {{ c.usesSizes ? 'Maneja tallas (S, M, L...)' : 'Talla única / Accesorios' }}
-                </span>
-              </td>
-              <td>
-                <span class="hs-status-pill" [class.hs-status-pill--active]="c.isActive">
-                  {{ c.isActive ? 'Activa' : 'Oculta' }}
-                </span>
-              </td>
-              <td class="text-right">
-                <div class="hs-action-btns">
-                  <button
-                    type="button"
-                    class="hs-btn-action hs-btn-action--edit"
-                    (click)="openModal(c)"
-                    title="Editar categoría"
-                    [attr.aria-label]="'Editar ' + c.name"
-                  >
-                    <i class="pi pi-pencil" aria-hidden="true"></i>
-                  </button>
-                  <button
-                    type="button"
-                    class="hs-btn-action hs-btn-action--delete"
-                    (click)="toDelete.set(c)"
-                    title="Eliminar categoría"
-                    [attr.aria-label]="'Eliminar ' + c.name"
-                  >
-                    <i class="pi pi-trash" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="7" class="hs-table-empty-cell">
-                Aún no hay categorías. Crea la primera.
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-  </div>
-
-  <p-dialog
-    [visible]="isModalOpen()"
-    (visibleChange)="closeModal()"
-    [modal]="true"
-    [draggable]="false"
-    [closable]="!saving()"
-    [closeOnEscape]="!saving()"
-    [header]="editing() ? 'Editar categoría' : 'Nueva categoría'"
-    [style]="{ width: '28rem', maxWidth: 'calc(100vw - 2rem)' }"
-  >
-    <form class="hs-form" ngNoForm novalidate (submit)="$event.preventDefault(); saveCategory()">
-      <div class="hs-field">
-        <label class="hs-label" for="catName">Nombre *</label>
-        <input
-          id="catName"
-          type="text"
-          class="hs-input"
-          placeholder="Ej. Vestidos, Pantalones..."
-          [(ngModel)]="formName"
-        />
-      </div>
-
-      <div class="hs-field">
-        <label class="hs-label" for="catAudience">Público</label>
-        <select id="catAudience" class="hs-select" [(ngModel)]="formAudience">
-          <option [ngValue]="null">Mujeres y hombres</option>
-          <option value="Mujeres">Solo mujeres</option>
-          <option value="Hombres">Solo hombres</option>
-        </select>
-      </div>
-
-      <div class="hs-field" role="group" aria-labelledby="catPhotoLabel">
-        <span class="hs-label" id="catPhotoLabel">Foto de portada (opcional)</span>
-        <hs-image-picker
-          [currentUrl]="editing()?.imageUrl ?? null"
-          [(file)]="formFile"
-          [(removed)]="formImageRemoved"
-        />
-      </div>
-
-      <div class="hs-field">
-        <label class="hs-label" for="catOrder">Orden de visualización</label>
-        <input id="catOrder" type="number" class="hs-input" [(ngModel)]="formSortOrder" />
-      </div>
-
-      <div class="hs-form-checkboxes">
-        <label class="hs-checkbox-label">
-          <input type="checkbox" [(ngModel)]="formUsesSizes" />
-          <span>Esta categoría maneja tallas (ropa, calzado, etc.)</span>
-        </label>
-
-        <label class="hs-checkbox-label">
-          <input type="checkbox" [(ngModel)]="formIsActive" />
-          <span>Visible en la tienda pública</span>
-        </label>
-      </div>
-
-      @if (formError()) {
-        <p class="hs-form-error" role="alert">
-          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-          {{ formError() }}
-        </p>
+  @if (store.list.state().status === 'ready') {
+    <app-category-table
+      [categories]="store.categories()"
+      (edit)="store.open($event)"
+      (remove)="store.removal.ask($event)"
+    />
+  } @else {
+    <div class="hs-table-container">
+      @if (store.list.state().status === 'error') {
+        <hs-load-error message="No pudimos cargar las categorías." (retry)="store.list.reload()" />
+      } @else {
+        <hs-loading-message message="Cargando categorías..." />
       }
-      <!-- Sin un botón submit dentro, Enter no envía el formulario -->
-      <button type="submit" hidden></button>
-    </form>
+    </div>
+  }
 
-    <ng-template #footer>
-      <p-button
-        label="Cancelar"
-        severity="secondary"
-        [disabled]="saving()"
-        (onClick)="closeModal()"
-      />
-      <p-button
-        [label]="editing() ? 'Guardar cambios' : 'Crear categoría'"
-        icon="pi pi-save"
-        [loading]="saving()"
-        (onClick)="saveCategory()"
-      />
-    </ng-template>
-  </p-dialog>
+  <hs-form-dialog
+    [visible]="dialog.isOpen()"
+    [heading]="dialog.editing() ? 'Editar categoría' : 'Nueva categoría'"
+    [saveLabel]="dialog.editing() ? 'Guardar cambios' : 'Crear categoría'"
+    [saving]="dialog.saving()"
+    [error]="dialog.error()"
+    (submitted)="store.save()"
+    (closed)="dialog.close()"
+  >
+    <app-category-form
+      [(draft)]="dialog.draft"
+      [currentImageUrl]="dialog.editing()?.imageUrl ?? null"
+    />
+  </hs-form-dialog>
 
   <hs-confirm-dialog
     title="¿Eliminar categoría?"
-    [visible]="toDelete() !== null"
-    [busy]="deleting()"
-    (confirmed)="deleteCategory()"
-    (cancelled)="toDelete.set(null)"
+    [visible]="store.removal.target() !== null"
+    [busy]="store.removal.busy()"
+    (confirmed)="store.delete()"
+    (cancelled)="store.removal.cancel()"
   >
-    ¿Seguro que deseas eliminar <strong>"{{ toDelete()?.name }}"</strong>?
+    ¿Seguro que deseas eliminar <strong>"{{ store.removal.target()?.name }}"</strong>?
   </hs-confirm-dialog>
 </div>

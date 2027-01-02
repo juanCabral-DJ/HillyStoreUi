@@ -6,6 +6,7 @@ import { NEVER, of, throwError } from 'rxjs';
 import { apiError, detail, stubBrowserApis } from '../../../../../testing/fixtures';
 import { ApiClient } from '../../../../core/api';
 import { WhatsappService } from '../../../../core/whatsapp';
+import { ProductDetailStore } from './data/product-detail.store';
 import { ProductDetailComponent } from './product-detail.component';
 
 describe('ProductDetailComponent', () => {
@@ -16,13 +17,16 @@ describe('ProductDetailComponent', () => {
   function create() {
     const fixture = TestBed.createComponent(ProductDetailComponent);
     fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const bar = () => {
+      fixture.detectChanges();
+      return root.querySelector('.hs-buy-bar')!;
+    };
     return {
-      page: fixture.componentInstance,
-      bar: () => {
-        fixture.detectChanges();
-        return (fixture.nativeElement as HTMLElement).querySelector('.hs-buy-bar')!.textContent;
-      },
-      text: () => (fixture.nativeElement as HTMLElement).textContent ?? '',
+      store: fixture.debugElement.injector.get(ProductDetailStore),
+      bar: () => bar().textContent,
+      order: () => bar().querySelector('button')!.click(),
+      text: () => root.textContent ?? '',
     };
   }
 
@@ -48,15 +52,15 @@ describe('ProductDetailComponent', () => {
             getSettings: () => NEVER,
           },
         },
-        { provide: WhatsappService, useValue: { openStockOrder } },
+        { provide: WhatsappService, useValue: { openStockOrder, openGeneralInquiry: vi.fn() } },
       ],
     });
   });
 
   it('should order the chosen size', () => {
-    const { page } = create();
-    page.selectSize('M');
-    page.onOrderWhatsApp();
+    const { store, order } = create();
+    store.selectSize('M');
+    order();
     expect(openStockOrder.mock.calls[0][0]).toMatchObject({ selectedSize: 'M', price: 1500 });
   });
   it('should preselect the size when only one is in stock', () => {
@@ -70,20 +74,20 @@ describe('ProductDetailComponent', () => {
         }),
       ),
     );
-    expect(create().page.selectedSize()).toBe('M');
+    expect(create().store.selectedSize()).toBe('M');
   });
 
   it('should ask for the size instead of choosing one for the customer', () => {
-    const { page } = create();
-    page.onOrderWhatsApp();
+    const { store, order } = create();
+    order();
     expect(openStockOrder).not.toHaveBeenCalled();
-    expect(page.sizeError()).toBe(true);
+    expect(store.sizeMissing()).toBe(true);
   });
   it('should not allow ordering a sold-out product', () => {
     getProductBySlug.mockReturnValue(of(detail({ isAvailable: false })));
-    const { page, text } = create();
-    page.selectSize('M');
-    page.onOrderWhatsApp();
+    const { store, order, text } = create();
+    store.selectSize('M');
+    order();
     expect(openStockOrder).not.toHaveBeenCalled();
     expect(text()).toContain('Prenda agotada');
     expect(text()).not.toContain('Pedir por WhatsApp');
@@ -92,7 +96,7 @@ describe('ProductDetailComponent', () => {
     getProductBySlug.mockReturnValue(
       of(detail({ sizes: [{ id: 1, label: 'S', inStock: false }] })),
     );
-    expect(create().page.canOrder()).toBe(false);
+    expect(create().store.canOrder()).toBe(false);
   });
   it('should answer 404 when the product does not exist', () => {
     getProductBySlug.mockReturnValue(throwError(() => apiError(404)));
@@ -107,9 +111,9 @@ describe('ProductDetailComponent', () => {
     expect(response.status).toBe(503);
   });
   it('should ask for the size in the fixed bar before offering WhatsApp', () => {
-    const { page, bar } = create();
+    const { store, bar } = create();
     expect(bar()).toContain('Elegir talla');
-    page.selectSize('M');
+    store.selectSize('M');
     expect(bar()).toContain('Pedir por WhatsApp');
     expect(bar()).toContain('Talla M');
   });

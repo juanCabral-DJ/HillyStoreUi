@@ -1,473 +1,82 @@
 <div class="hs-admin-page">
-  <!-- Header de página -->
-  <div class="hs-page-header">
-    <div>
-      <h1 class="hs-page-title">Prendas y Stock</h1>
-      <p class="hs-page-subtitle">
-        Gestiona el catálogo de ropa física disponible en el local de Baní.
-      </p>
-    </div>
-    <button type="button" class="hs-btn-primary" (click)="openCreateModal()">
+  <hs-page-header
+    heading="Prendas y Stock"
+    subtitle="Gestiona el catálogo de ropa física disponible en el local de Baní."
+  >
+    <button type="button" class="hs-btn-primary" (click)="editor.create()">
       <i class="pi pi-plus" aria-hidden="true"></i>
       <span>Nueva Prenda</span>
     </button>
-  </div>
+  </hs-page-header>
 
-  <!-- Barra de Filtros -->
-  <div class="hs-filter-bar">
-    <div class="hs-search-box">
-      <i class="pi pi-search" aria-hidden="true"></i>
-      <input
-        type="search"
-        placeholder="Buscar prenda..."
-        aria-label="Buscar prenda"
-        [(ngModel)]="searchFilter"
-        class="hs-input"
-      />
-    </div>
+  <app-product-filters
+    [(search)]="products.searchText"
+    [(audience)]="products.audience"
+    [(availability)]="products.availability"
+  />
 
-    <div class="hs-filter-selects">
-      <select class="hs-select" aria-label="Filtrar por audiencia" [(ngModel)]="audienceFilter">
-        <option value="Todas">Toda audiencia</option>
-        <option value="Mujeres">Mujeres</option>
-        <option value="Hombres">Hombres</option>
-      </select>
-
-      <select
-        class="hs-select"
-        aria-label="Filtrar por disponibilidad"
-        [(ngModel)]="availabilityFilter"
-      >
-        <option value="Todas">Todo stock</option>
-        <option value="Disponibles">Solo disponibles</option>
-        <option value="Agotadas">Solo agotadas</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- Tabla de Productos -->
-  @if (list.state().status === 'error') {
-    <hs-load-error message="No pudimos cargar el inventario." (retry)="list.reload()" />
-  } @else if (page(); as page) {
-    <div class="hs-table-container" [attr.aria-busy]="list.state().status === 'loading'">
+  @if (products.list.state().status === 'error') {
+    <hs-load-error message="No pudimos cargar el inventario." (retry)="products.list.reload()" />
+  } @else if (products.page(); as page) {
+    <div class="hs-table-container" [attr.aria-busy]="products.list.state().status === 'loading'">
       @if (page.items.length === 0) {
         <div class="hs-table-empty">
           <i class="pi pi-inbox" aria-hidden="true"></i>
           <p>No se encontraron prendas con los filtros seleccionados.</p>
         </div>
       } @else {
-        <table class="hs-table">
-          <thead>
-            <tr>
-              <th>Prenda</th>
-              <th>Audiencia</th>
-              <th>Categoría</th>
-              <th>Precio</th>
-              <th>Disponibilidad</th>
-              <th>Destacada</th>
-              <th class="text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (p of page.items; track p.id) {
-              <tr>
-                <td class="hs-cell-main">
-                  <div class="hs-prod-cell">
-                    <img
-                      [src]="p.images[0]?.url || placeholder"
-                      alt=""
-                      class="hs-prod-thumb"
-                      loading="lazy"
-                      hsImgFallback
-                    />
-                    <div>
-                      <strong class="hs-prod-name">{{ p.name }}</strong>
-                      <span class="hs-prod-sizes">Tallas: {{ getSizeLabels(p) }}</span>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <span
-                    class="hs-badge"
-                    [class.hs-badge--women]="p.audience === 'Mujeres'"
-                    [class.hs-badge--men]="p.audience === 'Hombres'"
-                  >
-                    {{ p.audience }}
-                  </span>
-                </td>
-                <td>
-                  <span class="hs-cat-tag">{{ p.categoryName }}</span>
-                </td>
-                <td>
-                  <strong class="hs-prod-price">RD$ {{ p.price | number: '1.0-0' }}</strong>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="hs-stock-toggle-btn"
-                    [class.hs-stock-toggle-btn--available]="p.isAvailable"
-                    (click)="toggleAvailability(p)"
-                    [disabled]="togglingId() === p.id"
-                    role="switch"
-                    [attr.aria-checked]="p.isAvailable"
-                    [attr.aria-label]="p.name + ' disponible'"
-                    [title]="p.isAvailable ? 'Marcar como agotada' : 'Marcar como disponible'"
-                  >
-                    <span class="hs-dot"></span>
-                    <span>{{ p.isAvailable ? 'En Stock' : 'Agotada' }}</span>
-                  </button>
-                </td>
-                <td [class.hs-cell-empty]="!p.isFeatured">
-                  @if (p.isFeatured) {
-                    <span class="hs-star-tag" title="Aparece en carrusel de inicio">
-                      <i class="pi pi-star-fill" aria-hidden="true"></i> Destacada
-                    </span>
-                  } @else {
-                    <span class="hs-star-off">—</span>
-                  }
-                </td>
-                <td class="text-right">
-                  <div class="hs-action-btns">
-                    <button
-                      type="button"
-                      class="hs-btn-action hs-btn-action--edit"
-                      (click)="openEditModal(p)"
-                      title="Editar prenda"
-                      [attr.aria-label]="'Editar ' + p.name"
-                    >
-                      <i class="pi pi-pencil" aria-hidden="true"></i>
-                    </button>
-                    <button
-                      type="button"
-                      class="hs-btn-action hs-btn-action--delete"
-                      (click)="toDelete.set(p)"
-                      title="Eliminar prenda"
-                      [attr.aria-label]="'Eliminar ' + p.name"
-                    >
-                      <i class="pi pi-trash" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-product-table
+          [products]="page.items"
+          [togglingId]="products.togglingId()"
+          (availabilityToggled)="products.toggleAvailability($event)"
+          (edit)="editor.edit($event)"
+          (remove)="products.removal.ask($event)"
+        />
       }
     </div>
 
     @if (page.totalPages > 1) {
-      <nav class="hs-pagination" aria-label="Páginas del inventario">
-        <p-button
-          icon="pi pi-chevron-left"
-          severity="secondary"
-          ariaLabel="Página anterior"
-          [disabled]="page.page <= 1"
-          (onClick)="pageNumber.set(page.page - 1)"
-        />
-        <span role="status">
-          Página {{ page.page }} de {{ page.totalPages }} · {{ page.totalCount }} prendas
-        </span>
-        <p-button
-          icon="pi pi-chevron-right"
-          severity="secondary"
-          ariaLabel="Página siguiente"
-          [disabled]="page.page >= page.totalPages"
-          (onClick)="pageNumber.set(page.page + 1)"
-        />
-      </nav>
+      <hs-pager
+        noun="prendas"
+        aria-label="Páginas del inventario"
+        [page]="page.page"
+        [totalPages]="page.totalPages"
+        [totalCount]="page.totalCount"
+        (pageChange)="products.pageNumber.set($event)"
+      />
     }
   } @else {
     <div class="hs-table-container">
-      <div class="hs-table-loading" role="status">
-        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-        <span>Cargando inventario...</span>
-      </div>
+      <hs-loading-message message="Cargando inventario..." />
     </div>
   }
 
-  <!-- Crear / Editar Prenda -->
-  <p-dialog
-    [visible]="isModalOpen()"
-    (visibleChange)="closeModal()"
-    [modal]="true"
-    [draggable]="false"
-    [closable]="!saving()"
-    [closeOnEscape]="!saving()"
-    [header]="editing() ? 'Editar prenda' : 'Nueva prenda en stock'"
-    [style]="{ width: '40rem', maxWidth: 'calc(100vw - 2rem)' }"
+  <hs-form-dialog
+    width="40rem"
+    [visible]="dialog.isOpen()"
+    [heading]="dialog.editing() ? 'Editar prenda' : 'Nueva prenda en stock'"
+    [saveLabel]="dialog.editing() ? 'Guardar cambios' : 'Crear prenda'"
+    [saving]="dialog.saving()"
+    [error]="dialog.error()"
+    (submitted)="editor.save()"
+    (closed)="dialog.close()"
   >
-    <form
-      id="product-form"
-      class="hs-form"
-      ngNoForm
-      novalidate
-      (submit)="$event.preventDefault(); saveProduct()"
-    >
-      <div class="hs-form-grid">
-        <div class="hs-field">
-          <label class="hs-label" for="prodName">Nombre de la prenda *</label>
-          <input
-            id="prodName"
-            type="text"
-            class="hs-input"
-            placeholder="Ej. Vestido Midi Estampado"
-            [attr.maxlength]="maxName"
-            [(ngModel)]="formName"
-          />
-        </div>
-
-        <div class="hs-field">
-          <label class="hs-label" for="prodPrice">Precio (RD$) *</label>
-          <input
-            id="prodPrice"
-            type="number"
-            min="1"
-            step="any"
-            inputmode="decimal"
-            class="hs-input"
-            placeholder="1500"
-            [(ngModel)]="formPrice"
-          />
-        </div>
-
-        <div class="hs-field">
-          <label class="hs-label" for="prodAudience">Audiencia *</label>
-          <select
-            id="prodAudience"
-            class="hs-select"
-            [ngModel]="formAudience()"
-            (ngModelChange)="onAudienceChange($event)"
-          >
-            <option value="Mujeres">Mujeres</option>
-            <option value="Hombres">Hombres</option>
-          </select>
-        </div>
-
-        <div class="hs-field">
-          <label class="hs-label" for="prodCat">Categoría *</label>
-          <select
-            id="prodCat"
-            class="hs-select"
-            [ngModel]="formCategoryId()"
-            (ngModelChange)="onCategoryChange($event)"
-          >
-            <option [ngValue]="null" disabled>
-              {{
-                formCategories().length ? 'Elige una categoría' : 'No hay para ' + formAudience()
-              }}
-            </option>
-            @for (c of formCategories(); track c.id) {
-              <option [ngValue]="c.id">
-                {{ c.name }}{{ !c.usesSizes ? ' (Sin tallas)' : '' }}
-              </option>
-            }
-          </select>
-        </div>
-      </div>
-
-      <div class="hs-field" role="group" aria-labelledby="prodPhotoLabel">
-        <span class="hs-label" id="prodPhotoLabel">Fotos de la prenda</span>
-        @if (gallery().length > 0) {
-          <ul class="hs-gallery">
-            @for (img of gallery(); track img.id; let i = $index) {
-              <li class="hs-gallery__item">
-                <img [src]="img.url" [alt]="'Foto ' + (i + 1)" hsImgFallback />
-                <button
-                  type="button"
-                  class="hs-gallery__btn"
-                  [class.hs-gallery__btn--main]="mainImageId() === img.id"
-                  [attr.aria-pressed]="mainImageId() === img.id"
-                  [attr.aria-label]="'Usar la foto ' + (i + 1) + ' como principal'"
-                  [disabled]="saving()"
-                  (click)="primaryImageId.set(img.id)"
-                >
-                  {{ mainImageId() === img.id ? 'Principal' : 'Hacer principal' }}
-                </button>
-                <button
-                  type="button"
-                  class="hs-gallery__btn hs-gallery__btn--delete"
-                  [attr.aria-label]="'Eliminar la foto ' + (i + 1)"
-                  [disabled]="saving()"
-                  (click)="removeImage(img.id)"
-                >
-                  Eliminar
-                </button>
-              </li>
-            }
-          </ul>
-        }
-        @if (removedImageIds().length > 0) {
-          <p class="hs-gallery-notice" role="status">
-            Fotos que se eliminarán al guardar: {{ removedImageIds().length }}
-            <button type="button" class="hs-gallery__btn" (click)="removedImageIds.set([])">
-              Deshacer
-            </button>
-          </p>
-        }
-        <hs-image-picker [(file)]="formFile" />
-        @if (formFile() && gallery().length > 0) {
-          <span class="hs-hint">
-            {{
-              primaryImageId() === null
-                ? 'La foto nueva será la principal.'
-                : 'La foto nueva se añadirá a la galería.'
-            }}
-          </span>
-        }
-      </div>
-
-      <!-- Tallas y su disponibilidad individual (solo si la categoría admite tallas) -->
-      @if (categoryUsesSizes()) {
-        <div class="hs-field">
-          <div class="hs-sizes-header-wrap">
-            <span class="hs-label" id="prodSizesLabel">Tallas de la prenda</span>
-            <span class="hs-hint">Elige las tallas que aplican:</span>
-          </div>
-          <div class="hs-sizes-selector" role="group" aria-labelledby="prodSizesLabel">
-            @for (s of sizeOptions(); track s) {
-              <button
-                type="button"
-                class="hs-size-btn"
-                [class.hs-size-btn--selected]="isSizeSelected(s)"
-                [attr.aria-pressed]="isSizeSelected(s)"
-                (click)="toggleSize(s)"
-              >
-                {{ s }}
-              </button>
-            }
-          </div>
-          <div class="hs-custom-size">
-            <input
-              type="text"
-              class="hs-input"
-              aria-label="Otra talla"
-              placeholder="Otra talla, ej. 38"
-              [attr.maxlength]="maxSizeLength"
-              [(ngModel)]="customSize"
-              (keydown.enter)="$event.preventDefault(); addCustomSize()"
-            />
-            <button type="button" class="hs-size-btn" (click)="addCustomSize()">Agregar</button>
-          </div>
-
-          @if (formSizes().length > 0) {
-            <div class="hs-sizes-stock-manager">
-              <span class="hs-stock-manager-title">Disponibilidad por talla:</span>
-              <div class="hs-sizes-chips">
-                @for (s of formSizes(); track s.label) {
-                  <button
-                    type="button"
-                    class="hs-size-stock-chip"
-                    [class.hs-size-stock-chip--instock]="s.inStock"
-                    (click)="toggleSizeStock(s.label)"
-                    [attr.aria-pressed]="s.inStock"
-                  >
-                    <span class="hs-chip-label">{{ s.label }}</span>
-                    <span class="hs-chip-status">{{ s.inStock ? '✓ En Stock' : '✗ Agotada' }}</span>
-                  </button>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      } @else {
-        <div class="hs-no-sizes-notice">
-          <i class="pi pi-info-circle" aria-hidden="true"></i>
-          <span
-            >Esta categoría no maneja tallas (se guardará como producto de talla única o artículo
-            sin talla).</span
-          >
-        </div>
-      }
-
-      <div class="hs-field">
-        <label class="hs-label" for="prodDesc">Descripción (opcional)</label>
-        <textarea
-          id="prodDesc"
-          class="hs-textarea"
-          rows="3"
-          placeholder="Detalles de tela, ajuste, ocasiones recomendadas..."
-          [(ngModel)]="formDescription"
-        ></textarea>
-      </div>
-
-      <!-- Gestión de Disponibilidad Global de la Prenda -->
-      <button
-        type="button"
-        role="switch"
-        aria-label="Prenda disponible en tienda"
-        [attr.aria-checked]="formIsAvailable()"
-        class="hs-availability-card"
-        [class.hs-availability-card--available]="formIsAvailable()"
-        (click)="formIsAvailable.set(!formIsAvailable())"
-      >
-        <span class="hs-availability-card__content">
-          <span class="hs-availability-card__header">
-            <span
-              class="hs-status-indicator"
-              [class.hs-status-indicator--active]="formIsAvailable()"
-            ></span>
-            <span class="hs-availability-card__title">
-              {{
-                formIsAvailable()
-                  ? 'Prenda DISPONIBLE en tienda'
-                  : 'Prenda AGOTADA / FUERA DE STOCK'
-              }}
-            </span>
-          </span>
-          <span class="hs-availability-card__desc">
-            {{
-              formIsAvailable()
-                ? 'Visible en el catálogo para pedirla por WhatsApp.'
-                : 'No aparece en el catálogo. Quien tenga el enlace la verá como agotada.'
-            }}
-          </span>
-        </span>
-        <span class="hs-toggle-switch-ui" [class.hs-toggle-switch-ui--on]="formIsAvailable()">
-          <span class="hs-toggle-knob"></span>
-        </span>
-      </button>
-
-      <div class="hs-form-checkboxes">
-        <label class="hs-checkbox-label">
-          <input type="checkbox" [(ngModel)]="formIsFeatured" />
-          <span>Mostrar en carrusel de destacadas del Inicio</span>
-        </label>
-      </div>
-
-      @if (formError()) {
-        <p class="hs-form-error" role="alert">
-          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-          {{ formError() }}
-        </p>
-      }
-      <!-- Sin un botón submit dentro, Enter no envía el formulario -->
-      <button type="submit" hidden></button>
-    </form>
-
-    <ng-template #footer>
-      <p-button
-        label="Cancelar"
-        severity="secondary"
-        [disabled]="saving()"
-        (onClick)="closeModal()"
-      />
-      <p-button
-        [label]="editing() ? 'Guardar cambios' : 'Crear prenda'"
-        icon="pi pi-save"
-        [loading]="saving()"
-        (onClick)="saveProduct()"
-      />
-    </ng-template>
-  </p-dialog>
+    <app-product-form
+      [(draft)]="dialog.draft"
+      [categories]="editor.categories()"
+      [saved]="dialog.editing()"
+      [busy]="dialog.saving()"
+    />
+  </hs-form-dialog>
 
   <hs-confirm-dialog
     title="¿Eliminar prenda?"
-    [visible]="toDelete() !== null"
-    [busy]="deleting()"
-    (confirmed)="deleteProduct()"
-    (cancelled)="toDelete.set(null)"
+    [visible]="products.removal.target() !== null"
+    [busy]="products.removal.busy()"
+    (confirmed)="products.delete()"
+    (cancelled)="products.removal.cancel()"
   >
-    ¿Seguro que deseas eliminar <strong>"{{ toDelete()?.name }}"</strong> y sus fotos? Esta acción
-    no se puede deshacer.
+    ¿Seguro que deseas eliminar <strong>"{{ products.removal.target()?.name }}"</strong> y sus
+    fotos? Esta acción no se puede deshacer.
   </hs-confirm-dialog>
 </div>

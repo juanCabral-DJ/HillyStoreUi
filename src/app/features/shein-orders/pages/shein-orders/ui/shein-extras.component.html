@@ -1,0 +1,14 @@
+<details class="hs-shein-extras" [open]="open()">
+  <summary>
+    Añadir tu nombre o una nota <i class="pi pi-chevron-down" aria-hidden="true"></i>
+  </summary>
+  <label for="customerName">Tu nombre</label>
+  <input id="customerName" type="text" autocomplete="name" [(ngModel)]="customerName" />
+  <label for="generalNotes">Nota</label>
+  <textarea
+    id="generalNotes"
+    rows="2"
+    placeholder="¿Retiras en la tienda o prefieres envío en Baní?"
+    [(ngModel)]="generalNotes"
+  ></textarea>
+</details>

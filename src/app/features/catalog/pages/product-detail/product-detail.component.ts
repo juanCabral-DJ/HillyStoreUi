@@ -1,130 +1,65 @@
 import { DecimalPipe } from '@angular/common';
-import {
-  Component,
-  ElementRef,
-  computed,
-  effect,
-  inject,
-  linkedSignal,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Skeleton } from 'primeng/skeleton';
-import { map } from 'rxjs';
-import { ApiClient, isApiError } from '../../../../core/api';
+import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ResponseStatusService } from '../../../../core/platform';
 import { SeoService } from '../../../../core/seo';
 import { SettingsService } from '../../../../core/settings';
 import { WhatsappService } from '../../../../core/whatsapp';
-import {
-  EmptyStateComponent,
-  ImgFallbackDirective,
-  LoadErrorComponent,
-  PRODUCT_PLACEHOLDER,
-  ProductCardComponent,
-} from '../../../../shared/ui';
-import { createLoadable, formatPrice } from '../../../../shared/utils';
+import { EmptyStateComponent, LoadErrorComponent } from '../../../../shared/ui';
+import { ProductDetailStore } from './data/product-detail.store';
+import { fittingInquiry, restockInquiry } from './data/product-inquiries';
+import { ProductBreadcrumbsComponent } from './ui/product-breadcrumbs.component';
+import { ProductDetailSkeletonComponent } from './ui/product-detail-skeleton.component';
+import { ProductGalleryComponent } from './ui/product-gallery.component';
+import { PurchaseActionsComponent } from './ui/purchase-actions.component';
+import { PurchaseBarComponent } from './ui/purchase-bar.component';
+import { RelatedProductsComponent } from './ui/related-products.component';
+import { SizePickerComponent } from './ui/size-picker.component';
+import { StoreBenefitsComponent } from './ui/store-benefits.component';
 
-const MAX_RELATED = 4;
-
+/** Ficha de una prenda: conecta el store con las piezas visuales, el SEO y WhatsApp. */
 @Component({
   selector: 'app-product-detail',
-  standalone: true,
   imports: [
     DecimalPipe,
-    RouterLink,
-    Skeleton,
-    ProductCardComponent,
-    ImgFallbackDirective,
-    LoadErrorComponent,
     EmptyStateComponent,
+    LoadErrorComponent,
+    ProductBreadcrumbsComponent,
+    ProductDetailSkeletonComponent,
+    ProductGalleryComponent,
+    PurchaseActionsComponent,
+    PurchaseBarComponent,
+    RelatedProductsComponent,
+    RouterLink,
+    SizePickerComponent,
+    StoreBenefitsComponent,
   ],
+  providers: [ProductDetailStore],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent {
-  private readonly api = inject(ApiClient);
+  protected readonly store = inject(ProductDetailStore);
+  protected readonly settings = inject(SettingsService);
   private readonly whatsapp = inject(WhatsappService);
   private readonly seo = inject(SeoService);
   private readonly status = inject(ResponseStatusService);
-  protected readonly settingsService = inject(SettingsService);
-
-  protected readonly load = createLoadable(
-    (slug) => this.api.getProductBySlug(slug),
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('slug') ?? '')),
-  );
-  readonly product = computed(() => {
-    const state = this.load.state();
-    return state.status === 'ready' ? state.data : null;
-  });
-  protected readonly notFound = computed(() => {
-    const state = this.load.state();
-    return state.status === 'error' && isApiError(state.error) && state.error.status === 404;
-  });
-
-  private readonly featured = createLoadable(() => this.api.getFeaturedProducts());
-  protected readonly related = computed(() => {
-    const state = this.featured.state();
-    const slug = this.product()?.slug;
-    return state.status === 'ready' && slug
-      ? state.data.filter((p) => p.slug !== slug).slice(0, MAX_RELATED)
-      : [];
-  });
-
-  // Se reinician solos al cambiar de prenda
-  protected readonly imageIndex = linkedSignal({ source: this.product, computation: () => 0 });
-  readonly selectedSize = linkedSignal(() => {
-    const inStock = this.sizes().filter((size) => size.inStock);
-    return inStock.length === 1 ? inStock[0].label : null;
-  });
-  readonly sizeError = signal(false);
-
-  protected readonly sizes = computed(() => {
-    const product = this.product();
-    return product?.usesSizes ? product.sizes : [];
-  });
-  readonly canOrder = computed(() => {
-    const sizes = this.sizes();
-    return Boolean(
-      this.product()?.isAvailable && (sizes.length === 0 || sizes.some((size) => size.inStock)),
-    );
-  });
-  protected readonly mustChooseSize = computed(
-    () => this.sizes().length > 0 && !this.selectedSize(),
-  );
-  private readonly sizesBox = viewChild<ElementRef<HTMLElement>>('sizesBox');
-  protected readonly currentImage = computed(
-    () => this.product()?.images[this.imageIndex()]?.url || PRODUCT_PLACEHOLDER,
+  private readonly sizePicker = viewChild<SizePickerComponent, ElementRef<HTMLElement>>(
+    SizePickerComponent,
+    { read: ElementRef },
   );
 
   constructor() {
-    effect(() => {
-      const product = this.product();
-      if (product) {
-        this.seo.setProductSeo(product);
-      } else if (this.notFound()) {
-        this.status.set(404);
-        this.seo.setPageSeo({ title: 'Prenda no encontrada | HillyStore', noIndex: true });
-      } else {
-        if (this.load.state().status === 'error') this.status.set(503);
-        this.seo.setPageSeo({ title: 'Prenda en Stock | HillyStore' });
-      }
-    });
+    effect(() => this.updatePageInfo());
   }
 
-  selectSize(label: string): void {
-    this.selectedSize.set(label);
-    this.sizeError.set(false);
-  }
-
-  onOrderWhatsApp(): void {
-    const product = this.product();
-    if (!product || !this.canOrder()) return;
-    if (this.mustChooseSize()) {
-      this.sizeError.set(true);
+  protected order(): void {
+    const product = this.store.product();
+    if (!product || !this.store.canOrder()) return;
+    if (this.store.mustChooseSize()) {
+      this.store.sizeMissing.set(true);
       // Desde la barra fija las tallas pueden estar fuera de la vista
-      this.sizesBox()?.nativeElement.scrollIntoView({ block: 'center' });
+      this.sizePicker()?.nativeElement.scrollIntoView({ block: 'center' });
       return;
     }
 
@@ -132,24 +67,31 @@ export class ProductDetailComponent {
       productName: product.name,
       productSlug: product.slug,
       price: product.price,
-      selectedSize: this.selectedSize() ?? undefined,
+      selectedSize: this.store.selectedSize() ?? undefined,
     });
   }
 
-  onAskFittingInStore(): void {
-    const product = this.product();
+  protected askFitting(): void {
+    const product = this.store.product();
     if (!product) return;
-    const size = this.selectedSize() ? ` en talla ${this.selectedSize()}` : '';
-    this.whatsapp.openGeneralInquiry(
-      `¡Hola HillyStore! Me interesa pasar por la tienda en Baní para probarme esta prenda${size}:\n• *${product.name}* (${formatPrice(product.price)})\n¿La tienen disponible hoy?`,
-    );
+    this.whatsapp.openGeneralInquiry(fittingInquiry(product, this.store.selectedSize()));
   }
 
-  onAskRestock(): void {
-    const product = this.product();
-    if (!product) return;
-    this.whatsapp.openGeneralInquiry(
-      `¡Hola HillyStore! Vi que *${product.name}* está agotada. ¿Saben si volverá a estar disponible?`,
-    );
+  protected askRestock(): void {
+    const product = this.store.product();
+    if (product) this.whatsapp.openGeneralInquiry(restockInquiry(product));
+  }
+
+  private updatePageInfo(): void {
+    const product = this.store.product();
+    if (product) {
+      this.seo.setProductSeo(product);
+    } else if (this.store.notFound()) {
+      this.status.set(404);
+      this.seo.setPageSeo({ title: 'Prenda no encontrada | HillyStore', noIndex: true });
+    } else {
+      if (this.store.load.state().status === 'error') this.status.set(503);
+      this.seo.setPageSeo({ title: 'Prenda en Stock | HillyStore' });
+    }
   }
 }

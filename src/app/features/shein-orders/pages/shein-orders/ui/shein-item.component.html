@@ -1,0 +1,66 @@
+<div class="hs-shein-item__top">
+  <span class="hs-shein-item__number" aria-hidden="true">{{ number() }}</span>
+  @if (url(); as url) {
+    <a [href]="url" target="_blank" rel="noopener noreferrer">
+      <span>{{ label() }}</span>
+      <i class="pi pi-external-link" aria-hidden="true"></i>
+      <span class="sr-only">(abre Shein)</span>
+    </a>
+  } @else {
+    <span class="hs-shein-item__code">Código {{ label() }}</span>
+  }
+  <button
+    type="button"
+    class="hs-icon-btn"
+    [attr.aria-label]="'Eliminar prenda ' + number()"
+    (click)="removed.emit()"
+  >
+    <i class="pi pi-trash" aria-hidden="true"></i>
+  </button>
+</div>
+
+<div class="hs-shein-item__fields">
+  <select
+    #size
+    [attr.aria-label]="'Talla de la prenda ' + number()"
+    [attr.aria-invalid]="missing() ? true : null"
+    (change)="changed.emit({ size: size.value })"
+  >
+    <option value="" disabled [selected]="!item().size">Elige talla</option>
+    @for (option of sizes; track option) {
+      <option [value]="option" [selected]="option === item().size">{{ option }}</option>
+    }
+  </select>
+
+  <div class="hs-stepper" role="group" [attr.aria-label]="'Cantidad de la prenda ' + number()">
+    <button
+      type="button"
+      aria-label="Quitar una"
+      [disabled]="item().quantity <= 1"
+      (click)="changed.emit({ quantity: item().quantity - 1 })"
+    >
+      <i class="pi pi-minus" aria-hidden="true"></i>
+    </button>
+    <span aria-live="polite">{{ item().quantity }}</span>
+    <button
+      type="button"
+      aria-label="Sumar una"
+      [disabled]="item().quantity >= maxQuantity"
+      (click)="changed.emit({ quantity: item().quantity + 1 })"
+    >
+      <i class="pi pi-plus" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <input
+    #notes
+    type="text"
+    placeholder="Color o detalle (opcional)"
+    [attr.aria-label]="'Color o detalle de la prenda ' + number()"
+    [value]="item().notes ?? ''"
+    (input)="changed.emit({ notes: notes.value })"
+  />
+</div>
+@if (missing()) {
+  <p class="hs-shein-error">Elige la talla de esta prenda.</p>
+}

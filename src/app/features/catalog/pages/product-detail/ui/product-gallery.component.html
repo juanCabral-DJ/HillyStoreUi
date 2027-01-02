@@ -1,0 +1,35 @@
+<div class="hs-gallery-main">
+  <img
+    [src]="current()"
+    [alt]="name()"
+    class="hs-gallery-main__img"
+    fetchpriority="high"
+    hsImgFallback
+  />
+
+  <!-- Badges flotantes -->
+  <div class="hs-gallery-main__badges">
+    <span class="hs-tag" [class.hs-tag--stock]="inStock()">
+      {{ inStock() ? 'En stock en Baní' : 'Agotada' }}
+    </span>
+    <span class="hs-tag">{{ audience() }}</span>
+  </div>
+</div>
+
+<!-- Miniaturas -->
+@if (images().length > 1) {
+  <div class="hs-thumbnails-row">
+    @for (img of images(); track img.id; let idx = $index) {
+      <button
+        type="button"
+        class="hs-thumb-btn"
+        [class.hs-thumb-btn--active]="index() === idx"
+        [attr.aria-pressed]="index() === idx"
+        (click)="index.set(idx)"
+        [attr.aria-label]="'Ver imagen ' + (idx + 1)"
+      >
+        <img [src]="img.url" alt="" loading="lazy" hsImgFallback />
+      </button>
+    }
+  </div>
+}

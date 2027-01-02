@@ -1,0 +1,18 @@
+<div class="hs-buy-bar">
+  <div class="hs-buy-bar__info">
+    <strong>RD$ {{ price() | number: '1.0-0' }}</strong>
+    @if (size()) {
+      <span>Talla {{ size() }}</span>
+    }
+  </div>
+  @if (canOrder()) {
+    <button type="button" class="hs-wa-btn" (click)="order.emit()">
+      <i class="pi pi-whatsapp" aria-hidden="true"></i>
+      {{ mustChooseSize() ? 'Elegir talla' : 'Pedir por WhatsApp' }}
+    </button>
+  } @else {
+    <button type="button" class="hs-wa-btn" (click)="askRestock.emit()">
+      <i class="pi pi-whatsapp" aria-hidden="true"></i> Preguntar si volverá
+    </button>
+  }
+</div>

@@ -1,0 +1,6 @@
+@use './shein-fields';
+@use './shein-details';
+
+.hs-shein-extras label:not(:first-of-type) {
+  margin-top: 0.75rem;
+}

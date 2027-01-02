@@ -1,0 +1,161 @@
+<!-- Card 1: Contacto y Ubicación -->
+<section class="hs-settings-card">
+  <h2 class="hs-card-title">
+    <i class="pi pi-map-marker" aria-hidden="true"></i>
+    <span>Contacto y Local Físico</span>
+  </h2>
+
+  <div class="hs-field">
+    <label class="hs-label" for="settingWhatsApp">Número de WhatsApp para pedidos *</label>
+    <div class="hs-input-icon-wrap">
+      <i class="pi pi-whatsapp" aria-hidden="true"></i>
+      <input
+        id="settingWhatsApp"
+        type="tel"
+        class="hs-input hs-input--with-icon"
+        placeholder="8095551234"
+        [ngModel]="settings().whatsAppNumber"
+        (ngModelChange)="patch({ whatsAppNumber: $event })"
+      />
+    </div>
+    <span class="hs-field-hint"
+      >Con código de área (809, 829 o 849). El código de país 1 se agrega solo.</span
+    >
+  </div>
+
+  <div class="hs-field">
+    <label class="hs-label" for="settingAddress">Dirección de la tienda en Baní *</label>
+    <input
+      id="settingAddress"
+      type="text"
+      class="hs-input"
+      placeholder="Calle 0001, El Llano, Baní, República Dominicana"
+      [ngModel]="settings().address"
+      (ngModelChange)="patch({ address: $event })"
+    />
+  </div>
+
+  <div class="hs-form-row">
+    <div class="hs-field">
+      <label class="hs-label" for="settingOpens">Hora de apertura</label>
+      <input
+        id="settingOpens"
+        type="time"
+        class="hs-input"
+        [ngModel]="settings().opensAt"
+        (ngModelChange)="patch({ opensAt: $event })"
+      />
+    </div>
+    <div class="hs-field">
+      <label class="hs-label" for="settingCloses">Hora de cierre</label>
+      <input
+        id="settingCloses"
+        type="time"
+        class="hs-input"
+        [ngModel]="settings().closesAt"
+        (ngModelChange)="patch({ closesAt: $event })"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- Card 2: Condiciones de Encargos Shein -->
+<section class="hs-settings-card">
+  <h2 class="hs-card-title">
+    <i class="pi pi-box" aria-hidden="true"></i>
+    <span>Pedidos por Encargo (Shein)</span>
+  </h2>
+
+  <div class="hs-field">
+    <label class="hs-label" for="settingDeposit">Porcentaje de Anticipo (%) *</label>
+    <input
+      id="settingDeposit"
+      type="number"
+      min="10"
+      max="100"
+      class="hs-input"
+      [ngModel]="settings().depositPercentage"
+      (ngModelChange)="patch({ depositPercentage: $event })"
+    />
+    <span class="hs-field-hint">Se muestra en toda la tienda. Entre 10% y 100%.</span>
+  </div>
+
+  <div class="hs-form-row">
+    <div class="hs-field">
+      <label class="hs-label" for="sheinMin">Días mínimos de entrega</label>
+      <input
+        id="sheinMin"
+        type="number"
+        min="1"
+        class="hs-input"
+        [ngModel]="settings().sheinMinDays"
+        (ngModelChange)="patch({ sheinMinDays: $event })"
+      />
+    </div>
+    <div class="hs-field">
+      <label class="hs-label" for="sheinMax">Días máximos de entrega</label>
+      <input
+        id="sheinMax"
+        type="number"
+        min="1"
+        class="hs-input"
+        [ngModel]="settings().sheinMaxDays"
+        (ngModelChange)="patch({ sheinMaxDays: $event })"
+      />
+    </div>
+  </div>
+  <span class="hs-field-hint">Tiempo estimado de llegada del paquete al local de Baní.</span>
+</section>
+
+<!-- Card 3: Redes Sociales -->
+<section class="hs-settings-card">
+  <h2 class="hs-card-title">
+    <i class="pi pi-share-alt" aria-hidden="true"></i>
+    <span>Redes Sociales</span>
+  </h2>
+
+  <div class="hs-field">
+    <label class="hs-label" for="settingInstagram">Instagram URL *</label>
+    <div class="hs-input-icon-wrap">
+      <i class="pi pi-instagram" aria-hidden="true"></i>
+      <input
+        id="settingInstagram"
+        type="url"
+        class="hs-input hs-input--with-icon"
+        placeholder="https://instagram.com/hillystore"
+        [ngModel]="settings().instagramUrl"
+        (ngModelChange)="patch({ instagramUrl: $event })"
+      />
+    </div>
+  </div>
+
+  <div class="hs-field">
+    <label class="hs-label" for="settingFacebook">Facebook URL (opcional)</label>
+    <div class="hs-input-icon-wrap">
+      <i class="pi pi-facebook" aria-hidden="true"></i>
+      <input
+        id="settingFacebook"
+        type="url"
+        class="hs-input hs-input--with-icon"
+        placeholder="https://facebook.com/..."
+        [ngModel]="settings().facebookUrl"
+        (ngModelChange)="patch({ facebookUrl: $event })"
+      />
+    </div>
+  </div>
+
+  <div class="hs-field">
+    <label class="hs-label" for="settingTiktok">TikTok URL (opcional)</label>
+    <div class="hs-input-icon-wrap">
+      <i class="pi pi-video" aria-hidden="true"></i>
+      <input
+        id="settingTiktok"
+        type="url"
+        class="hs-input hs-input--with-icon"
+        placeholder="https://tiktok.com/@..."
+        [ngModel]="settings().tikTokUrl"
+        (ngModelChange)="patch({ tikTokUrl: $event })"
+      />
+    </div>
+  </div>
+</section>

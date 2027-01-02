@@ -4,11 +4,19 @@
   Los id viven aquí para que las anclas del menú existan siempre.
 -->
 <div class="hs-home">
-  <app-hero />
+  <app-hero
+    [depositPercentage]="settings.depositPercentage()"
+    [deliveryDays]="settings.sheinDaysRange()"
+    (order)="whatsapp.openGeneralInquiry(inquiries.order)"
+  />
 
   <div id="en-stock">
     @defer (on immediate; hydrate on viewport) {
-      <app-stock-carousel [state]="featured.state()" (retry)="featured.reload()" />
+      <app-stock-carousel
+        [state]="featured.state()"
+        (retry)="featured.reload()"
+        (order)="whatsapp.orderFromCard($event)"
+      />
     } @placeholder {
       <div class="hs-section-placeholder"></div>
     }
@@ -23,12 +31,21 @@
   </div>
 
   <div id="como-pedir">
-    <app-shein-steps />
+    <app-shein-steps
+      [depositPercentage]="settings.depositPercentage()"
+      [deliveryDays]="settings.sheinDaysRange()"
+      (paymentAsked)="whatsapp.openGeneralInquiry(inquiries.payment)"
+    />
   </div>
 
   <div id="preguntas-frecuentes">
     @defer (on immediate; hydrate on viewport) {
-      <app-faq-accordion [state]="faqs.state()" (retry)="faqs.reload()" />
+      <app-faq-accordion
+        [state]="faqs.state()"
+        [tokens]="faqTokens()"
+        (retry)="faqs.reload()"
+        (questionAsked)="whatsapp.openGeneralInquiry(inquiries.question)"
+      />
     } @placeholder {
       <div class="hs-section-placeholder"></div>
     }
@@ -36,7 +53,12 @@
 
   <div id="visitanos">
     @defer (on immediate; hydrate on viewport({ rootMargin: '800px' })) {
-      <app-store-location />
+      <app-store-location
+        [settings]="settings.settings()"
+        [hours]="settings.hoursRange()"
+        [status]="settings.storeStatus()"
+        (locationAsked)="whatsapp.openGeneralInquiry(inquiries.location)"
+      />
     } @placeholder {
       <div class="hs-section-placeholder"></div>
     }

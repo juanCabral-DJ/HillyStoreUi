@@ -1,70 +1,20 @@
 <div class="hs-product-page">
   <div class="hs-container">
-    <!-- Breadcrumbs -->
-    <nav class="hs-breadcrumbs" aria-label="Ruta de navegación">
-      <a routerLink="/" class="hs-crumb">Inicio</a>
-      <i class="pi pi-chevron-right hs-crumb-sep" aria-hidden="true"></i>
-      <a routerLink="/catalogo" class="hs-crumb">Catálogo</a>
-      @if (product(); as product) {
-        <i class="pi pi-chevron-right hs-crumb-sep" aria-hidden="true"></i>
-        <a
-          routerLink="/catalogo"
-          [queryParams]="{ categoria: product.categorySlug }"
-          class="hs-crumb"
-        >
-          {{ product.categoryName }}
-        </a>
-        <i class="pi pi-chevron-right hs-crumb-sep" aria-hidden="true"></i>
-        <span class="hs-crumb hs-crumb--active" aria-current="page">{{ product.name }}</span>
-      }
-    </nav>
+    <app-product-breadcrumbs [product]="store.product()" />
 
-    @if (product(); as product) {
+    @if (store.product(); as product) {
       <!-- Contenedor Principal: 2 Columnas -->
       <article class="hs-product-showcase">
-        <!-- Columna Izquierda: Galería de Fotos -->
-        <div class="hs-gallery-col">
-          <div class="hs-gallery-main">
-            <img
-              [src]="currentImage()"
-              [alt]="product.name"
-              class="hs-gallery-main__img"
-              fetchpriority="high"
-              hsImgFallback
-            />
+        <app-product-gallery
+          [images]="product.images"
+          [name]="product.name"
+          [audience]="product.audience"
+          [inStock]="store.canOrder()"
+        />
 
-            <!-- Badges flotantes -->
-            <div class="hs-gallery-main__badges">
-              <span class="hs-tag" [class.hs-tag--stock]="canOrder()">
-                {{ canOrder() ? 'En stock en Baní' : 'Agotada' }}
-              </span>
-              <span class="hs-tag">{{ product.audience }}</span>
-            </div>
-          </div>
-
-          <!-- Miniaturas -->
-          @if (product.images.length > 1) {
-            <div class="hs-thumbnails-row">
-              @for (img of product.images; track img.id; let idx = $index) {
-                <button
-                  type="button"
-                  class="hs-thumb-btn"
-                  [class.hs-thumb-btn--active]="imageIndex() === idx"
-                  [attr.aria-pressed]="imageIndex() === idx"
-                  (click)="imageIndex.set(idx)"
-                  [attr.aria-label]="'Ver imagen ' + (idx + 1)"
-                >
-                  <img [src]="img.url" alt="" loading="lazy" hsImgFallback />
-                </button>
-              }
-            </div>
-          }
-        </div>
-
-        <!-- Columna Derecha: Información y Compra -->
         <div class="hs-info-col">
           <a
-            [routerLink]="['/catalogo']"
+            routerLink="/catalogo"
             [queryParams]="{ categoria: product.categorySlug }"
             class="hs-info-category"
           >
@@ -73,108 +23,32 @@
 
           <h1 class="hs-info-title">{{ product.name }}</h1>
 
-          <!-- Precio -->
           <div class="hs-info-price">
             <span class="hs-currency">RD$</span>
             <span class="hs-amount">{{ product.price | number: '1.0-0' }}</span>
           </div>
 
-          <!-- Selector de Tallas -->
-          @if (sizes().length > 0) {
-            <div #sizesBox class="hs-sizes-section">
-              <div class="hs-sizes-header">
-                <strong id="tallas-titulo">Selecciona tu talla:</strong>
-                @if (selectedSize()) {
-                  <span class="hs-selected-size-label">Talla elegida: {{ selectedSize() }}</span>
-                }
-              </div>
-
-              <div class="hs-sizes-selector" role="group" aria-labelledby="tallas-titulo">
-                @for (size of sizes(); track size.id) {
-                  <button
-                    type="button"
-                    class="hs-size-pill"
-                    [class.hs-size-pill--selected]="selectedSize() === size.label"
-                    [class.hs-size-pill--disabled]="!size.inStock"
-                    [disabled]="!size.inStock"
-                    [attr.aria-pressed]="selectedSize() === size.label"
-                    (click)="selectSize(size.label)"
-                  >
-                    {{ size.label }}
-                    @if (!size.inStock) {
-                      <span class="hs-size-pill__soldout">(Agotada)</span>
-                    }
-                  </button>
-                }
-              </div>
-              @if (sizeError()) {
-                <p class="hs-size-error" role="alert">
-                  <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-                  Elige tu talla para continuar con el pedido.
-                </p>
-              }
-            </div>
+          @if (store.sizes().length > 0) {
+            <app-size-picker
+              [sizes]="store.sizes()"
+              [selected]="store.selectedSize()"
+              [missing]="store.sizeMissing()"
+              (picked)="store.selectSize($event)"
+            />
           }
 
-          <!-- Botones de Acción -->
-          <div class="hs-actions-group">
-            @if (canOrder()) {
-              <button type="button" class="hs-btn-order-wa" (click)="onOrderWhatsApp()">
-                <i class="pi pi-whatsapp" aria-hidden="true"></i>
-                <span>Pedir por WhatsApp</span>
-              </button>
+          <app-purchase-actions
+            [canOrder]="store.canOrder()"
+            (order)="order()"
+            (tryInStore)="askFitting()"
+            (askRestock)="askRestock()"
+          />
 
-              <button type="button" class="hs-btn-try-store" (click)="onAskFittingInStore()">
-                <i class="pi pi-map-marker" aria-hidden="true"></i>
-                <span>Probar en tienda física en Baní</span>
-              </button>
-            } @else {
-              <p class="hs-soldout-note">
-                <strong>Prenda agotada.</strong> Pregúntanos si volverá o encárgala por Shein.
-              </p>
-              <button type="button" class="hs-btn-order-wa" (click)="onAskRestock()">
-                <i class="pi pi-whatsapp" aria-hidden="true"></i>
-                <span>Preguntar si volverá</span>
-              </button>
-              <a routerLink="/pedidos-shein" class="hs-btn-try-store">
-                <i class="pi pi-shopping-bag" aria-hidden="true"></i>
-                <span>Pedir algo parecido por Shein</span>
-              </a>
-            }
-          </div>
+          <app-store-benefits
+            [address]="settings.settings().address"
+            [hours]="settings.hoursRange()"
+          />
 
-          <!-- Puntos de Confianza Local -->
-          <div class="hs-trust-card">
-            <div class="hs-trust-item">
-              <i class="pi pi-shop" aria-hidden="true"></i>
-              <div>
-                <strong>Retiro sin costo en tienda</strong>
-                <span
-                  >{{ settingsService.settings().address }} ({{
-                    settingsService.hoursRange()
-                  }})</span
-                >
-              </div>
-            </div>
-
-            <div class="hs-trust-item">
-              <i class="pi pi-truck" aria-hidden="true"></i>
-              <div>
-                <strong>Envíos a domicilio en Baní</strong>
-                <span>Entrega rápida el mismo día o al día siguiente</span>
-              </div>
-            </div>
-
-            <div class="hs-trust-item">
-              <i class="pi pi-wallet" aria-hidden="true"></i>
-              <div>
-                <strong>Pagos seguros en RD$</strong>
-                <span>Efectivo al recibir o transferencia (Popular, Banreservas, BHD)</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Descripción -->
           @if (product.description) {
             <div class="hs-description-box">
               <h2>Descripción de la prenda</h2>
@@ -184,64 +58,32 @@
         </div>
       </article>
 
-      <!-- Barra fija de compra en teléfono y tablet -->
-      <div class="hs-buy-bar">
-        <div class="hs-buy-bar__info">
-          <strong>RD$ {{ product.price | number: '1.0-0' }}</strong>
-          @if (selectedSize()) {
-            <span>Talla {{ selectedSize() }}</span>
-          }
-        </div>
-        @if (canOrder()) {
-          <button type="button" class="hs-wa-btn" (click)="onOrderWhatsApp()">
-            <i class="pi pi-whatsapp" aria-hidden="true"></i>
-            {{ mustChooseSize() ? 'Elegir talla' : 'Pedir por WhatsApp' }}
-          </button>
-        } @else {
-          <button type="button" class="hs-wa-btn" (click)="onAskRestock()">
-            <i class="pi pi-whatsapp" aria-hidden="true"></i> Preguntar si volverá
-          </button>
-        }
-      </div>
+      <app-purchase-bar
+        [price]="product.price"
+        [size]="store.selectedSize()"
+        [canOrder]="store.canOrder()"
+        [mustChooseSize]="store.mustChooseSize()"
+        (order)="order()"
+        (askRestock)="askRestock()"
+      />
 
-      <!-- Fila de Productos Relacionados -->
-      @if (related().length > 0) {
-        <section class="hs-related-section">
-          <div class="hs-related-header">
-            <span class="hs-related-badge">MÁS EN STOCK</span>
-            <h2 class="hs-related-title">También te puede interesar</h2>
-          </div>
-
-          <div class="hs-related-grid">
-            @for (rel of related(); track rel.id) {
-              <hs-product-card [product]="rel" [compact]="true" />
-            }
-          </div>
-        </section>
+      @if (store.related().length > 0) {
+        <app-related-products [products]="store.related()" />
       }
-    } @else if (notFound()) {
+    } @else if (store.notFound()) {
       <hs-empty-state icon="pi pi-exclamation-circle" heading="Prenda no encontrada">
         Esta prenda no existe o ha sido retirada del catálogo.
         <a actions routerLink="/catalogo" class="hs-pill-btn">
           <i class="pi pi-arrow-left" aria-hidden="true"></i> Volver al catálogo
         </a>
       </hs-empty-state>
-    } @else if (load.state().status === 'error') {
+    } @else if (store.load.state().status === 'error') {
       <hs-load-error
         message="No pudimos cargar esta prenda. Revisa tu conexión e inténtalo de nuevo."
-        (retry)="load.reload()"
+        (retry)="store.load.reload()"
       />
     } @else {
-      <div class="hs-detail-skeleton-grid" aria-hidden="true">
-        <p-skeleton width="100%" height="520px" borderRadius="1.5rem" />
-        <div class="hs-detail-skeleton-info">
-          <p-skeleton width="30%" height="1.25rem" />
-          <p-skeleton width="90%" height="2.5rem" />
-          <p-skeleton width="40%" height="2rem" />
-          <p-skeleton width="100%" height="6rem" borderRadius="1rem" />
-          <p-skeleton width="100%" height="3.5rem" borderRadius="9999px" />
-        </div>
-      </div>
+      <app-product-detail-skeleton />
     }
   </div>
 </div>

@@ -1,0 +1,103 @@
+@use './shein-fields';
+
+.hs-shein-item {
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+
+    a,
+    .hs-shein-item__code {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+      min-height: 2.75rem;
+      color: var(--hs-text);
+      font-size: 0.875rem;
+      font-weight: 600;
+
+      > span:first-child {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      i {
+        font-size: 0.75rem;
+        color: var(--hs-text-muted);
+      }
+    }
+  }
+
+  &__number {
+    flex-shrink: 0;
+    color: var(--p-primary-color);
+    font-weight: 800;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem;
+
+    input {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 640px) {
+      grid-template-columns: 10rem auto 1fr;
+
+      input {
+        grid-column: auto;
+      }
+    }
+  }
+}
+
+.hs-icon-btn {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.75rem;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  color: var(--hs-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--hs-danger);
+  }
+}
+
+.hs-stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--hs-border-strong);
+  border-radius: 0.75rem;
+  color: var(--hs-text);
+
+  span {
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}

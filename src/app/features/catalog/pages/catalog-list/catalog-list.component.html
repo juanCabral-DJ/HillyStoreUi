@@ -12,75 +12,35 @@
   </header>
 
   <div class="hs-container hs-catalog-main">
-    <!-- Buscador y filtros -->
     <section class="hs-filters" aria-label="Buscar y filtrar prendas">
-      <div class="hs-search-box" role="search">
-        <i class="pi pi-search hs-search-icon" aria-hidden="true"></i>
-        <input
-          type="search"
-          class="hs-search-input"
-          placeholder="Buscar prendas..."
-          [ngModel]="searchText()"
-          (ngModelChange)="onSearchInput($event)"
-          (keyup.enter)="applySearch()"
-          aria-label="Buscar en el catálogo"
-        />
-        @if (searchText()) {
-          <button
-            type="button"
-            class="hs-search-clear"
-            (click)="clearSearch()"
-            aria-label="Limpiar búsqueda"
-          >
-            <i class="pi pi-times" aria-hidden="true"></i>
-          </button>
-        }
-      </div>
-
-      <div class="hs-filters__selects">
-        @for (filter of selects(); track filter.param) {
-          <!-- El select nativo cubre la etiqueta: en el teléfono abre el selector del sistema -->
-          <div class="hs-select" [class.hs-select--active]="filter.value">
-            <span class="hs-select__text" aria-hidden="true">{{ filter.text }}</span>
-            <i class="pi pi-chevron-down" aria-hidden="true"></i>
-            <select
-              #select
-              [attr.aria-label]="filter.label"
-              (change)="selectFilter(filter.param, select.value)"
-            >
-              <option value="" [selected]="!filter.value">{{ filter.all }}</option>
-              @for (option of filter.options; track option.value) {
-                <option [value]="option.value" [selected]="option.value === filter.value">
-                  {{ option.label }}
-                </option>
-              }
-            </select>
-          </div>
-        }
-      </div>
+      <app-catalog-search [value]="store.filters().search" (searched)="store.search($event)" />
+      <app-catalog-filter-selects
+        [selects]="store.selects()"
+        (changed)="store.selectFilter($event.param, $event.value)"
+      />
     </section>
 
     <div class="hs-results-bar">
       <span role="status">
-        @if (page(); as page) {
+        @if (store.page(); as page) {
           {{ page.totalCount }} {{ page.totalCount === 1 ? 'prenda' : 'prendas' }}
-        } @else if (results.state().status === 'loading') {
+        } @else if (store.results.state().status === 'loading') {
           Buscando...
         }
       </span>
-      @if (hasFilters()) {
-        <button type="button" class="hs-clear-all-btn" (click)="clearFilters()">
+      @if (store.hasFilters()) {
+        <button type="button" class="hs-clear-all-btn" (click)="store.clearFilters()">
           Limpiar filtros
         </button>
       }
     </div>
 
-    @if (page(); as page) {
+    @if (store.page(); as page) {
       @if (page.items.length === 0) {
         <hs-empty-state heading="No encontramos prendas disponibles" [level]="2">
           No hay artículos que coincidan con los filtros seleccionados. Prueba con otra categoría o
           talla.
-          <button actions type="button" class="hs-pill-btn" (click)="clearFilters()">
+          <button actions type="button" class="hs-pill-btn" (click)="store.clearFilters()">
             Ver todo el catálogo en stock
           </button>
         </hs-empty-state>
@@ -88,80 +48,39 @@
         <h2 class="sr-only">Prendas disponibles</h2>
         <div class="hs-catalog-grid">
           @for (product of page.items; track product.id) {
-            <hs-product-card [product]="product" [eager]="$index < eagerCards" />
+            <hs-product-card
+              [product]="product"
+              [eager]="$index < eagerCards"
+              (order)="whatsapp.orderFromCard($event)"
+            />
           }
         </div>
 
-        <!-- Paginación -->
-        @if (totalPages() > 1) {
-          <nav class="hs-pagination" aria-label="Páginas del catálogo">
-            <button
-              type="button"
-              class="hs-page-nav-btn"
-              [disabled]="filters().page <= 1"
-              (click)="goToPage(filters().page - 1)"
-              aria-label="Página anterior"
-            >
-              <i class="pi pi-chevron-left" aria-hidden="true"></i>
-              <span>Anterior</span>
-            </button>
-
-            <span class="hs-page-indicator">
-              Página <strong>{{ filters().page }}</strong> de <strong>{{ totalPages() }}</strong>
-            </span>
-
-            <button
-              type="button"
-              class="hs-page-nav-btn"
-              [disabled]="filters().page >= totalPages()"
-              (click)="goToPage(filters().page + 1)"
-              aria-label="Página siguiente"
-            >
-              <span>Siguiente</span>
-              <i class="pi pi-chevron-right" aria-hidden="true"></i>
-            </button>
-          </nav>
+        @if (page.totalPages > 1) {
+          <app-catalog-pagination
+            [page]="store.filters().page"
+            [totalPages]="page.totalPages"
+            (pageChange)="store.goToPage($event)"
+          />
         }
       }
-    } @else if (results.state().status === 'error') {
+    } @else if (store.results.state().status === 'error') {
       <hs-load-error
         message="No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo."
-        (retry)="results.reload()"
+        (retry)="store.results.reload()"
       />
     } @else {
       <div class="hs-catalog-grid" aria-hidden="true">
-        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
-          <div class="hs-catalog-skeleton">
-            <p-skeleton width="100%" height="320px" borderRadius="1rem" />
-            <div class="hs-catalog-skeleton__body">
-              <p-skeleton width="35%" height="0.875rem" />
-              <p-skeleton width="85%" height="1.25rem" />
-              <p-skeleton width="50%" height="1.5rem" />
-              <p-skeleton width="100%" height="2.5rem" borderRadius="0.75rem" />
-            </div>
-          </div>
+        @for (item of skeletons; track item) {
+          <app-catalog-skeleton />
         }
       </div>
     }
 
     <!-- Pedidos de Shein si no encontró lo que buscaba -->
-    <aside class="hs-shein-notice">
-      <div class="hs-shein-notice__info">
-        <span class="hs-shein-notice__tag">¿BUSCAS OTRO ESTILO O TALLA?</span>
-        <h2 class="hs-shein-notice__title">
-          Te lo traemos de Shein con solo {{ settingsService.depositPercentage() }}% de anticipo
-        </h2>
-        <p class="hs-shein-notice__desc">
-          Si no ves la prenda que buscas en stock, encárgala directamente desde Shein. Te la traemos
-          a Baní en {{ settingsService.sheinDaysRange() }} sin necesidad de tarjetas
-          internacionales.
-        </p>
-      </div>
-
-      <a routerLink="/pedidos-shein" class="hs-shein-notice__btn">
-        <span>Cómo pedir por Shein</span>
-        <i class="pi pi-arrow-right" aria-hidden="true"></i>
-      </a>
-    </aside>
+    <app-shein-notice
+      [depositPercentage]="settings.depositPercentage()"
+      [deliveryDays]="settings.sheinDaysRange()"
+    />
   </div>
 </div>

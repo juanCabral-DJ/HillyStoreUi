@@ -1,0 +1,28 @@
+<button
+  type="button"
+  role="switch"
+  aria-label="Prenda disponible en tienda"
+  [attr.aria-checked]="available()"
+  class="hs-availability-card"
+  [class.hs-availability-card--available]="available()"
+  (click)="available.set(!available())"
+>
+  <span class="hs-availability-card__content">
+    <span class="hs-availability-card__header">
+      <span class="hs-status-indicator" [class.hs-status-indicator--active]="available()"></span>
+      <span class="hs-availability-card__title">
+        {{ available() ? 'Prenda DISPONIBLE en tienda' : 'Prenda AGOTADA / FUERA DE STOCK' }}
+      </span>
+    </span>
+    <span class="hs-availability-card__desc">
+      {{
+        available()
+          ? 'Visible en el catálogo para pedirla por WhatsApp.'
+          : 'No aparece en el catálogo. Quien tenga el enlace la verá como agotada.'
+      }}
+    </span>
+  </span>
+  <span class="hs-toggle-switch-ui" [class.hs-toggle-switch-ui--on]="available()">
+    <span class="hs-toggle-knob"></span>
+  </span>
+</button>

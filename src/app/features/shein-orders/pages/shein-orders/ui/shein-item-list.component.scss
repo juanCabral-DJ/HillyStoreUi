@@ -1,0 +1,32 @@
+@use './shein-text-button';
+
+.hs-shein-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--hs-text);
+  }
+}
+
+.hs-shein-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--hs-border);
+  border-radius: 1.25rem;
+  background: var(--hs-surface);
+
+  li {
+    padding: 0.5rem 1rem 1rem;
+    scroll-margin: 6rem 0 8rem; // libra la cabecera y la barra de enviar
+
+    & + li {
+      border-top: 1px solid var(--hs-border);
+    }
+  }
+}

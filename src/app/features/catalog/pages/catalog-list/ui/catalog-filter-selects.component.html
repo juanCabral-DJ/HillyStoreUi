@@ -1,0 +1,19 @@
+@for (filter of selects(); track filter.param) {
+  <!-- El select nativo cubre la etiqueta: en el teléfono abre el selector del sistema -->
+  <div class="hs-select" [class.hs-select--active]="filter.value">
+    <span class="hs-select__text" aria-hidden="true">{{ filter.text }}</span>
+    <i class="pi pi-chevron-down" aria-hidden="true"></i>
+    <select
+      #select
+      [attr.aria-label]="filter.label"
+      (change)="changed.emit({ param: filter.param, value: select.value })"
+    >
+      <option value="" [selected]="!filter.value">{{ filter.all }}</option>
+      @for (option of filter.options; track option.value) {
+        <option [value]="option.value" [selected]="option.value === filter.value">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </div>
+}

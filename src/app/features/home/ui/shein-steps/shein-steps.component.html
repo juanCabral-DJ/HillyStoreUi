@@ -1,0 +1,59 @@
+<section class="hs-shein-steps">
+  <div class="hs-container">
+    <!-- Encabezado de la sección -->
+    <div
+      class="hs-shein-steps__header"
+      pAnimateOnScroll
+      enterClass="hs-enter-fade-up"
+      [once]="true"
+    >
+      <h2 class="hs-shein-steps__title">¿Cómo pedir de Shein a Baní?</h2>
+      <p class="hs-shein-steps__subtitle">
+        Sin tarjeta internacional ni casillero. Llega en {{ deliveryDays() }}.
+      </p>
+    </div>
+
+    <!-- Pasos: una sola tarjeta en teléfono, cuatro columnas en escritorio -->
+    <ol class="hs-shein-steps__grid">
+      @for (step of steps(); track step.num) {
+        <li class="hs-step-card">
+          <div class="hs-step-card__top">
+            <span class="hs-step-card__num" aria-hidden="true">{{ step.num }}</span>
+            <i class="hs-step-card__icon" [class]="step.icon" aria-hidden="true"></i>
+          </div>
+
+          <h3 class="hs-step-card__title">{{ step.title }}</h3>
+          <p class="hs-step-card__desc">{{ step.desc }}</p>
+        </li>
+      }
+    </ol>
+
+    <div class="hs-shein-steps__cta">
+      <a routerLink="/pedidos-shein" class="hs-pill-btn">
+        <span>Iniciar pedido de Shein</span>
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <!-- Pagos y entregas -->
+    <div id="entregas-pagos" class="hs-delivery">
+      <h3 class="hs-delivery__title">Pagos y entregas</h3>
+      <ul class="hs-delivery__list">
+        @for (item of delivery; track item.id) {
+          <li class="hs-delivery__item">
+            <i class="hs-delivery__icon" [class]="item.icon" aria-hidden="true"></i>
+            <div>
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.description }}</p>
+              @if (item.id === 'pagos') {
+                <button type="button" class="hs-delivery__link" (click)="paymentAsked.emit()">
+                  Pedir número de cuenta
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

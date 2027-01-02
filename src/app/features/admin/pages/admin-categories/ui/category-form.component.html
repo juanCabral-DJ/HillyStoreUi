@@ -1,0 +1,67 @@
+<div class="hs-field">
+  <label class="hs-label" for="catName">Nombre *</label>
+  <input
+    id="catName"
+    type="text"
+    class="hs-input"
+    placeholder="Ej. Vestidos, Pantalones..."
+    [ngModel]="draft().name"
+    (ngModelChange)="patch({ name: $event })"
+  />
+</div>
+
+<div class="hs-field">
+  <label class="hs-label" for="catAudience">Público</label>
+  <select
+    id="catAudience"
+    class="hs-select"
+    [ngModel]="draft().audience"
+    (ngModelChange)="patch({ audience: $event })"
+  >
+    <option [ngValue]="null">Mujeres y hombres</option>
+    <option value="Mujeres">Solo mujeres</option>
+    <option value="Hombres">Solo hombres</option>
+  </select>
+</div>
+
+<div class="hs-field" role="group" aria-labelledby="catPhotoLabel">
+  <span class="hs-label" id="catPhotoLabel">Foto de portada (opcional)</span>
+  <hs-image-picker
+    [currentUrl]="currentImageUrl()"
+    [file]="draft().file"
+    (fileChange)="patch({ file: $event })"
+    [removed]="draft().imageRemoved"
+    (removedChange)="patch({ imageRemoved: $event })"
+  />
+</div>
+
+<div class="hs-field">
+  <label class="hs-label" for="catOrder">Orden de visualización</label>
+  <input
+    id="catOrder"
+    type="number"
+    class="hs-input"
+    [ngModel]="draft().sortOrder"
+    (ngModelChange)="patch({ sortOrder: $event })"
+  />
+</div>
+
+<div class="hs-form-checkboxes">
+  <label class="hs-checkbox-label">
+    <input
+      type="checkbox"
+      [ngModel]="draft().usesSizes"
+      (ngModelChange)="patch({ usesSizes: $event })"
+    />
+    <span>Esta categoría maneja tallas (ropa, calzado, etc.)</span>
+  </label>
+
+  <label class="hs-checkbox-label">
+    <input
+      type="checkbox"
+      [ngModel]="draft().isActive"
+      (ngModelChange)="patch({ isActive: $event })"
+    />
+    <span>Visible en la tienda pública</span>
+  </label>
+</div>

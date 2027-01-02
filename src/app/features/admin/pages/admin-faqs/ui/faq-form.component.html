@@ -1,0 +1,48 @@
+<div class="hs-field">
+  <label class="hs-label" for="faqQ">Pregunta *</label>
+  <input
+    id="faqQ"
+    type="text"
+    class="hs-input"
+    placeholder="¿Cómo funciona el pedido de Shein?"
+    [ngModel]="draft().question"
+    (ngModelChange)="patch({ question: $event })"
+  />
+</div>
+
+<div class="hs-field">
+  <label class="hs-label" for="faqA">Respuesta *</label>
+  <textarea
+    id="faqA"
+    class="hs-textarea"
+    rows="4"
+    placeholder="Explica la respuesta claramente con pocas palabras."
+    [ngModel]="draft().answer"
+    (ngModelChange)="patch({ answer: $event })"
+  ></textarea>
+  <span class="hs-field-hint">
+    Escribe {{ '{anticipo}' }} o {{ '{dias}' }} y la tienda pondrá los valores de Ajustes.
+  </span>
+</div>
+
+<div class="hs-field">
+  <label class="hs-label" for="faqSort">Orden de aparición</label>
+  <input
+    id="faqSort"
+    type="number"
+    class="hs-input"
+    [ngModel]="draft().sortOrder"
+    (ngModelChange)="patch({ sortOrder: $event })"
+  />
+</div>
+
+<div class="hs-form-checkboxes">
+  <label class="hs-checkbox-label">
+    <input
+      type="checkbox"
+      [ngModel]="draft().isActive"
+      (ngModelChange)="patch({ isActive: $event })"
+    />
+    <span>Visible en la sección de preguntas frecuentes del Inicio</span>
+  </label>
+</div>

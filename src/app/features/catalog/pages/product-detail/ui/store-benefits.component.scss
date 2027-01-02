@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--hs-chip-bg);
+  border: 1px solid var(--hs-det-card-border);
+  margin-bottom: 2rem;
+}
+
+.hs-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  i {
+    font-size: 1.15rem;
+    color: var(--p-primary-color);
+    flex-shrink: 0;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+
+    strong {
+      font-size: 0.875rem;
+      color: var(--hs-text-title);
+    }
+
+    span {
+      font-size: 0.875rem;
+      color: var(--hs-text-muted);
+    }
+  }
+}

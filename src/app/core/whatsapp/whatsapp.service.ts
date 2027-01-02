@@ -1,4 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
+import { ProductListItemDto } from '../../shared/contracts';
 import { formatPrice, toWhatsAppPhone } from '../../shared/utils';
 import { NotifyService } from '../notify/notify.service';
 import { PlatformService } from '../platform/platform.service';
@@ -60,6 +61,16 @@ export class WhatsappService {
       '¿Está disponible para coordinar el pago y la entrega?',
     ];
     return this.openChat(lines.join('\n'));
+  }
+
+  /** Pedido desde la tarjeta de una prenda, que solo lo ofrece si no hay que elegir talla */
+  orderFromCard({ name, slug, price, availableSizes }: ProductListItemDto): WhatsAppOpenResult {
+    return this.openStockOrder({
+      productName: name,
+      productSlug: slug,
+      price,
+      selectedSize: availableSizes[0],
+    });
   }
 
   /** 3. Pedido por encargo de Shein (Formulario Shein) */

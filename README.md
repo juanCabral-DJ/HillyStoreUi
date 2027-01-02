@@ -35,6 +35,23 @@ solo habla con un dominio. Se configura con variables de entorno:
 
 Son variables de ejecución: al cambiarlas basta con reiniciar, no hay que recompilar.
 
+## Estructura del código
+
+Cada página separa lo que **decide** de lo que se **ve**:
+
+```
+pages/<página>/
+  <página>.component.ts   Smart: inyecta servicios y conecta los datos con las piezas visuales
+  data/                   Stores (estado y llamadas a la API) y reglas puras (validar, convertir)
+  ui/                     Dumb: reciben datos con input() y avisan con output(); sin servicios
+```
+
+- El inicio (`features/home`) y los marcos (`layout`) siguen la misma división.
+- Lo que comparten las páginas del panel está en `features/admin/` (`ui/`, `data/`, `styles/`).
+- Lo que comparten la tienda y el panel está en `shared/ui`.
+- Los componentes de `ui/` usan `ChangeDetectionStrategy.OnPush`.
+- El store de una página va en sus `providers`: se crea al entrar y se descarta al salir.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

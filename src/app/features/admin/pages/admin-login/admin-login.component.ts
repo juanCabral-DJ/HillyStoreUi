@@ -1,28 +1,30 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { getApiErrorMessage } from '../../../../core/api';
 import { AuthService } from '../../../../core/auth';
 import { SeoService } from '../../../../core/seo';
-import { ThemeService } from '../../../../core/theme';
+import { AuthLoginRequest } from '../../../../shared/contracts';
+import { LoginCardComponent } from './ui/login-card.component';
 
+/** Página de entrada al panel: abre la sesión y vuelve a la página que se pidió. */
 @Component({
   selector: 'app-admin-login',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  templateUrl: './admin-login.component.html',
-  styleUrl: './admin-login.component.scss',
+  imports: [LoginCardComponent],
+  template: `
+    <app-login-card
+      [loading]="isLoading()"
+      [sessionExpired]="sessionExpired()"
+      [error]="errorMessage()"
+      (login)="login($event)"
+    />
+  `,
 })
 export class AdminLoginComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
-  protected readonly theme = inject(ThemeService);
 
-  readonly email = signal<string>('');
-  readonly password = signal<string>('');
-  readonly showPassword = signal<boolean>(false);
   readonly isLoading = signal<boolean>(false);
   readonly sessionExpired = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
@@ -47,15 +49,8 @@ export class AdminLoginComponent implements OnInit {
     }
   }
 
-  togglePasswordVisibility(): void {
-    this.showPassword.update((v) => !v);
-  }
-
-  onSubmit(): void {
-    const trimmedEmail = this.email().trim();
-    const currentPass = this.password();
-
-    if (!trimmedEmail || !currentPass) {
+  login(credentials: AuthLoginRequest): void {
+    if (!credentials.email || !credentials.password) {
       this.errorMessage.set('Por favor completa todos los campos.');
       return;
     }
@@ -65,7 +60,7 @@ export class AdminLoginComponent implements OnInit {
     this.sessionExpired.set(false);
     this.errorMessage.set(null);
 
-    this.auth.login({ email: trimmedEmail, password: currentPass }).subscribe({
+    this.auth.login(credentials).subscribe({
       next: () => {
         this.isLoading.set(false);
         void this.router.navigateByUrl(this.returnUrl);

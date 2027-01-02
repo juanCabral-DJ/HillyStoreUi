@@ -1,201 +1,57 @@
 <div class="hs-shein-page">
-  <header class="hs-shein-hero">
-    <h1>Haz tu pedido de Shein</h1>
-    <p>Pega los links de tus prendas y te cotizamos el total en pesos.</p>
-    <ul class="hs-shein-facts" aria-label="Condiciones">
-      <li>{{ settingsService.depositPercentage() }}% de anticipo</li>
-      <li>Llega en {{ settingsService.sheinDaysRange() }}</li>
-      <li>Sin tarjeta internacional</li>
-    </ul>
-  </header>
+  <app-shein-hero
+    [depositPercentage]="settings.depositPercentage()"
+    [deliveryDays]="settings.sheinDaysRange()"
+  />
 
-  <!-- Agregar -->
-  <section class="hs-shein-add" aria-label="Agregar prendas">
-    <label for="sheinLink">Link o código de la prenda</label>
-    <div class="hs-shein-add__row">
-      <input
-        #entryInput
-        id="sheinLink"
-        type="text"
-        inputmode="url"
-        enterkeyhint="done"
-        autocomplete="off"
-        placeholder="Pega tus links"
-        aria-describedby="sheinLinkError"
-        [attr.aria-invalid]="entryError() ? true : null"
-        [(ngModel)]="entry"
-        (paste)="onPaste($event)"
-        (keydown.enter)="addEntry()"
-      />
-      @if (entry().trim()) {
-        <button type="button" class="hs-pill-btn" (click)="addEntry()">Agregar</button>
-      } @else {
-        <button type="button" class="hs-pill-btn" (click)="pasteFromClipboard()">
-          <i class="pi pi-clipboard" aria-hidden="true"></i> Pegar
-        </button>
-      }
-    </div>
-    <p id="sheinLinkError" class="hs-shein-error" role="alert">{{ entryError() }}</p>
+  <app-shein-link-entry
+    [(entry)]="store.entry"
+    [error]="store.entryError()"
+    [repeatedCount]="store.repeated().length"
+    [helpOpen]="store.items().length === 0"
+    (added)="store.addEntry()"
+    (linksPasted)="store.addLinks($event)"
+    (pasteAsked)="pasteFromClipboard()"
+    (repeatedUnits)="store.addRepeatedUnits()"
+    (repeatedAsNew)="store.addRepeatedAsNew()"
+  />
 
-    @if (repeated().length > 0) {
-      <div class="hs-shein-note" role="status">
-        <span>
-          {{
-            repeated().length === 1
-              ? 'Ese link ya está en tu pedido.'
-              : repeated().length + ' links ya están en tu pedido.'
-          }}
-        </span>
-        <span class="hs-shein-note__actions">
-          <button type="button" class="hs-text-btn" (click)="addRepeatedUnits()">Sumar 1</button>
-          <button type="button" class="hs-text-btn" (click)="addRepeatedAsNew()">
-            Pedir otra talla
-          </button>
-        </span>
-      </div>
-    }
-
-    <!-- Abierta hasta que hay prendas -->
-    <details class="hs-shein-help" [open]="items().length === 0">
-      <summary>¿Cómo copio el link? <i class="pi pi-chevron-down" aria-hidden="true"></i></summary>
-      <ol>
-        <li>Abre la prenda en la app de <strong>Shein</strong>.</li>
-        <li>Toca <strong>Compartir</strong> y luego <strong>Copiar enlace</strong>.</li>
-        <li>Vuelve aquí y toca <strong>Pegar</strong>.</li>
-      </ol>
-    </details>
-  </section>
-
-  @if (undoItems()) {
-    <div class="hs-shein-note" role="status">
-      <span>{{ items().length === 0 ? 'Lista vaciada.' : 'Prenda eliminada.' }}</span>
-      <button type="button" class="hs-text-btn" (click)="undoRemoval()">Deshacer</button>
-    </div>
+  @if (store.undoItems()) {
+    <app-shein-note>
+      {{ store.items().length === 0 ? 'Lista vaciada.' : 'Prenda eliminada.' }}
+      <button actions type="button" class="hs-text-btn" (click)="store.undoRemoval()">
+        Deshacer
+      </button>
+    </app-shein-note>
   }
 
-  @if (items().length > 0) {
-    <section aria-labelledby="tu-pedido">
-      <div class="hs-shein-list-head">
-        <h2 id="tu-pedido">Tu pedido</h2>
-        <button type="button" class="hs-text-btn" (click)="clearAllItems()">Vaciar lista</button>
-      </div>
+  @if (store.items().length > 0) {
+    <app-shein-item-list
+      [items]="store.items()"
+      [missingSizes]="store.missingSizes()"
+      [reveal]="store.reveal()"
+      (changed)="store.update($event.id, $event.changes)"
+      (removed)="store.removeItem($event)"
+      (cleared)="store.clearAllItems()"
+    />
 
-      <ol class="hs-shein-list">
-        @for (item of items(); track item.id; let i = $index) {
-          @let missing = missingSizes().includes(item.id);
-          <li [attr.data-item]="item.id" [class.hs-shein-item--missing]="missing">
-            <div class="hs-shein-item__top">
-              <span class="hs-shein-item__number" aria-hidden="true">{{ i + 1 }}</span>
-              @if (toHttpUrl(item.link); as url) {
-                <a [href]="url" target="_blank" rel="noopener noreferrer">
-                  <span>{{ getShortLink(item.link) }}</span>
-                  <i class="pi pi-external-link" aria-hidden="true"></i>
-                  <span class="sr-only">(abre Shein)</span>
-                </a>
-              } @else {
-                <span class="hs-shein-item__code">Código {{ getShortLink(item.link) }}</span>
-              }
-              <button
-                type="button"
-                class="hs-icon-btn"
-                [attr.aria-label]="'Eliminar prenda ' + (i + 1)"
-                (click)="removeItem(item.id)"
-              >
-                <i class="pi pi-trash" aria-hidden="true"></i>
-              </button>
-            </div>
+    <app-shein-extras
+      [(customerName)]="store.customerName"
+      [(generalNotes)]="store.generalNotes"
+      [open]="store.extrasOpen()"
+    />
 
-            <div class="hs-shein-item__fields">
-              <select
-                #size
-                [attr.aria-label]="'Talla de la prenda ' + (i + 1)"
-                [attr.aria-invalid]="missing ? true : null"
-                (change)="update(item.id, { size: size.value })"
-              >
-                <option value="" disabled [selected]="!item.size">Elige talla</option>
-                @for (option of sizes; track option) {
-                  <option [value]="option" [selected]="option === item.size">{{ option }}</option>
-                }
-              </select>
-
-              <div
-                class="hs-stepper"
-                role="group"
-                [attr.aria-label]="'Cantidad de la prenda ' + (i + 1)"
-              >
-                <button
-                  type="button"
-                  aria-label="Quitar una"
-                  [disabled]="item.quantity <= 1"
-                  (click)="update(item.id, { quantity: item.quantity - 1 })"
-                >
-                  <i class="pi pi-minus" aria-hidden="true"></i>
-                </button>
-                <span aria-live="polite">{{ item.quantity }}</span>
-                <button
-                  type="button"
-                  aria-label="Sumar una"
-                  [disabled]="item.quantity >= maxQuantity"
-                  (click)="update(item.id, { quantity: item.quantity + 1 })"
-                >
-                  <i class="pi pi-plus" aria-hidden="true"></i>
-                </button>
-              </div>
-
-              <input
-                #notes
-                type="text"
-                placeholder="Color o detalle (opcional)"
-                [attr.aria-label]="'Color o detalle de la prenda ' + (i + 1)"
-                [value]="item.notes ?? ''"
-                (input)="update(item.id, { notes: notes.value })"
-              />
-            </div>
-            @if (missing) {
-              <p class="hs-shein-error">Elige la talla de esta prenda.</p>
-            }
-          </li>
-        }
-      </ol>
-    </section>
-
-    <details class="hs-shein-extras" [open]="extrasOpen()">
-      <summary>
-        Añadir tu nombre o una nota <i class="pi pi-chevron-down" aria-hidden="true"></i>
-      </summary>
-      <label for="customerName">Tu nombre</label>
-      <input id="customerName" type="text" autocomplete="name" [(ngModel)]="customerName" />
-      <label for="generalNotes">Nota</label>
-      <textarea
-        id="generalNotes"
-        rows="2"
-        placeholder="¿Retiras en la tienda o prefieres envío en Baní?"
-        [(ngModel)]="generalNotes"
-      ></textarea>
-    </details>
-
-    <div class="hs-send-bar">
-      <p role="status">
-        @if (missingSizes().length > 0) {
-          {{
-            missingSizes().length === 1
-              ? 'Falta 1 talla por elegir'
-              : 'Faltan ' + missingSizes().length + ' tallas por elegir'
-          }}
-        } @else {
-          {{ notice() }}
-        }
-      </p>
-      <button type="button" class="hs-wa-btn" (click)="onSubmitOrder()">
-        <i class="pi pi-whatsapp" aria-hidden="true"></i>
-        Enviar {{ units() }} {{ units() === 1 ? 'prenda' : 'prendas' }} por WhatsApp
-      </button>
-    </div>
+    <app-shein-send-bar
+      [units]="store.units()"
+      [missingCount]="store.missingSizes().length"
+      [notice]="store.notice()"
+      (send)="send()"
+    />
   }
 
   <p class="hs-shein-ask">
     ¿Tienes dudas?
-    <button type="button" class="hs-text-btn" (click)="onAskGeneralInquiry()">
+    <button type="button" class="hs-text-btn" (click)="askQuestion()">
       Escríbenos por WhatsApp
     </button>
   </p>

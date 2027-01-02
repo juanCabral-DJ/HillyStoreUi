@@ -1,0 +1,48 @@
+<!-- Fondo que cierra el menú en el teléfono -->
+@if (open()) {
+  <div class="hs-admin-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+}
+
+<aside
+  class="hs-admin-sidebar"
+  [class.hs-admin-sidebar--open]="open()"
+  aria-label="Navegación de Administración"
+>
+  <div class="hs-admin-sidebar__brand">
+    <a routerLink="/admin/productos" class="hs-brand-link">
+      <span class="hs-brand-title">Hilly<span>Store</span></span>
+      <span class="hs-admin-tag">Admin</span>
+    </a>
+    <button
+      type="button"
+      class="hs-sidebar-close-btn"
+      (click)="closed.emit()"
+      aria-label="Cerrar barra lateral"
+    >
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Enlaces de navegación -->
+  <nav class="hs-admin-nav">
+    @for (item of items(); track item.routerLink) {
+      <a
+        [routerLink]="item.routerLink"
+        routerLinkActive="hs-admin-nav__link--active"
+        class="hs-admin-nav__link"
+        (click)="closed.emit()"
+      >
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <!-- Pie del sidebar -->
+  <div class="hs-admin-sidebar__footer">
+    <a routerLink="/" class="hs-sidebar-public-btn" target="_blank" rel="noopener">
+      <i class="pi pi-external-link" aria-hidden="true"></i>
+      <span>Ver tienda pública</span>
+    </a>
+  </div>
+</aside>

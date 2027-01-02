@@ -1,9 +1,17 @@
 <a class="hs-skip-link" href="#contenido" (click)="skipToContent($event)">Saltar al contenido</a>
 <div class="hs-public-shell">
-  <app-public-header />
+  <app-public-header
+    [isDark]="theme.isDark()"
+    [depositPercentage]="settings.depositPercentage()"
+    (themeToggled)="theme.toggle()"
+  />
   <main #content id="contenido" class="hs-public-shell__main" tabindex="-1">
     <router-outlet />
   </main>
-  <app-public-footer />
-  <app-whatsapp-fab />
+  <app-public-footer
+    [settings]="settings.settings()"
+    [deliveryDays]="settings.sheinDaysRange()"
+    [hours]="settings.hoursRange()"
+  />
+  <app-whatsapp-fab (pressed)="whatsapp.openGeneralInquiry()" />
 </div>

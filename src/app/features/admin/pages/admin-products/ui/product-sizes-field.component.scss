@@ -1,0 +1,88 @@
+@use '../../../styles/forms';
+
+.hs-sizes-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hs-size-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--hs-border-strong);
+  background: var(--hs-surface-muted);
+  color: var(--hs-text-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &--selected {
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+    border-color: var(--p-primary-color);
+  }
+}
+
+.hs-sizes-header-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.hs-hint {
+  font-size: 0.875rem;
+  color: var(--hs-text-muted);
+}
+
+.hs-sizes-stock-manager {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
+  background: var(--hs-surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hs-stock-manager-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hs-text-soft);
+}
+
+.hs-sizes-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.hs-size-stock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--hs-danger-line);
+  background: var(--hs-danger-soft);
+  color: var(--hs-danger);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &--instock {
+    border-color: var(--hs-success-line);
+    background: var(--hs-success-soft);
+    color: var(--hs-success);
+  }
+}
+
+.hs-custom-size {
+  display: flex;
+  gap: 0.4rem;
+  max-width: 18rem;
+  margin-top: 0.4rem;
+}

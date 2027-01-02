@@ -1,0 +1,39 @@
+.hs-breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--hs-text-muted);
+}
+
+.hs-crumb {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--p-primary-color);
+  }
+
+  /* En el teléfono el nombre ya está en el título */
+  &--active,
+  &-sep:nth-last-child(2):not(:nth-child(2)) {
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  &--active {
+    font-weight: 700;
+    color: var(--hs-text-title);
+  }
+}
+
+.hs-crumb-sep {
+  font-size: 0.75rem;
+  opacity: 0.5;
+}

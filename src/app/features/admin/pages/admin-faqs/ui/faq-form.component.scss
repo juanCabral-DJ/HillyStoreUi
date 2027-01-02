@@ -1,0 +1,6 @@
+@use '../../../styles/forms';
+
+// Los campos se reparten en la columna del formulario que los contiene
+:host {
+  display: contents;
+}

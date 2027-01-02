@@ -1,0 +1,17 @@
+<div class="hs-send-bar">
+  <p role="status">
+    @if (missingCount() > 0) {
+      {{
+        missingCount() === 1
+          ? 'Falta 1 talla por elegir'
+          : 'Faltan ' + missingCount() + ' tallas por elegir'
+      }}
+    } @else {
+      {{ notice() }}
+    }
+  </p>
+  <button type="button" class="hs-wa-btn" (click)="send.emit()">
+    <i class="pi pi-whatsapp" aria-hidden="true"></i>
+    Enviar {{ units() }} {{ units() === 1 ? 'prenda' : 'prendas' }} por WhatsApp
+  </button>
+</div>

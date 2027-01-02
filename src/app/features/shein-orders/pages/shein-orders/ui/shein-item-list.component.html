@@ -1,0 +1,18 @@
+<div class="hs-shein-list-head">
+  <h2 id="tu-pedido">Tu pedido</h2>
+  <button type="button" class="hs-text-btn" (click)="cleared.emit()">Vaciar lista</button>
+</div>
+
+<ol class="hs-shein-list">
+  @for (item of items(); track item.id) {
+    <li [attr.data-item]="item.id">
+      <app-shein-item
+        [item]="item"
+        [number]="$index + 1"
+        [missing]="missingSizes().includes(item.id)"
+        (changed)="changed.emit({ id: item.id, changes: $event })"
+        (removed)="removed.emit(item.id)"
+      />
+    </li>
+  }
+</ol>

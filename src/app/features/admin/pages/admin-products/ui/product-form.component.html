@@ -1,0 +1,112 @@
+<div class="hs-form-grid">
+  <div class="hs-field">
+    <label class="hs-label" for="prodName">Nombre de la prenda *</label>
+    <input
+      id="prodName"
+      type="text"
+      class="hs-input"
+      placeholder="Ej. Vestido Midi Estampado"
+      [attr.maxlength]="maxName"
+      [ngModel]="draft().name"
+      (ngModelChange)="patch({ name: $event })"
+    />
+  </div>
+
+  <div class="hs-field">
+    <label class="hs-label" for="prodPrice">Precio (RD$) *</label>
+    <input
+      id="prodPrice"
+      type="number"
+      min="1"
+      step="any"
+      inputmode="decimal"
+      class="hs-input"
+      placeholder="1500"
+      [ngModel]="draft().price"
+      (ngModelChange)="patch({ price: $event })"
+    />
+  </div>
+
+  <div class="hs-field">
+    <label class="hs-label" for="prodAudience">Audiencia *</label>
+    <select
+      id="prodAudience"
+      class="hs-select"
+      [ngModel]="draft().audience"
+      (ngModelChange)="changeAudience($event)"
+    >
+      <option value="Mujeres">Mujeres</option>
+      <option value="Hombres">Hombres</option>
+    </select>
+  </div>
+
+  <div class="hs-field">
+    <label class="hs-label" for="prodCat">Categoría *</label>
+    <select
+      id="prodCat"
+      class="hs-select"
+      [ngModel]="draft().categoryId"
+      (ngModelChange)="changeCategory($event)"
+    >
+      <option [ngValue]="null" disabled>
+        {{ options().length ? 'Elige una categoría' : 'No hay para ' + draft().audience }}
+      </option>
+      @for (c of options(); track c.id) {
+        <option [ngValue]="c.id">{{ c.name }}{{ !c.usesSizes ? ' (Sin tallas)' : '' }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<app-product-photos-field
+  [images]="saved()?.images ?? []"
+  [changes]="draft().photos"
+  (changesChange)="patch({ photos: $event })"
+  [busy]="busy()"
+/>
+
+<!-- Tallas y su disponibilidad individual (solo si la categoría admite tallas) -->
+@if (usesSizes()) {
+  <app-product-sizes-field
+    [sizes]="draft().sizes"
+    (sizesChange)="patch({ sizes: $event })"
+    [customSize]="draft().customSize"
+    (customSizeChange)="patch({ customSize: $event })"
+  />
+} @else {
+  <div class="hs-no-sizes-notice">
+    <i class="pi pi-info-circle" aria-hidden="true"></i>
+    <span
+      >Esta categoría no maneja tallas (se guardará como producto de talla única o artículo sin
+      talla).</span
+    >
+  </div>
+}
+
+<div class="hs-field">
+  <label class="hs-label" for="prodDesc">Descripción (opcional)</label>
+  <textarea
+    id="prodDesc"
+    class="hs-textarea"
+    rows="3"
+    placeholder="Detalles de tela, ajuste, ocasiones recomendadas..."
+    [ngModel]="draft().description"
+    (ngModelChange)="patch({ description: $event })"
+  ></textarea>
+</div>
+
+<app-availability-switch
+  [available]="draft().isAvailable"
+  (availableChange)="patch({ isAvailable: $event })"
+/>
+
+<div class="hs-form-checkboxes">
+  <label class="hs-checkbox-label">
+    <input
+      type="checkbox"
+      [ngModel]="draft().isFeatured"
+      (ngModelChange)="patch({ isFeatured: $event })"
+    />
+    <span>Mostrar en carrusel de destacadas del Inicio</span>
+  </label>
+</div>

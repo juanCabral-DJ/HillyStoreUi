@@ -1,0 +1,15 @@
+<i class="pi pi-search hs-search-icon" aria-hidden="true"></i>
+<input
+  type="search"
+  class="hs-search-input"
+  placeholder="Buscar prendas..."
+  [ngModel]="text()"
+  (ngModelChange)="type($event)"
+  (keyup.enter)="submit()"
+  aria-label="Buscar en el catálogo"
+/>
+@if (text()) {
+  <button type="button" class="hs-search-clear" (click)="clear()" aria-label="Limpiar búsqueda">
+    <i class="pi pi-times" aria-hidden="true"></i>
+  </button>
+}

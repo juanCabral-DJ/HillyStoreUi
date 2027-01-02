@@ -1,0 +1,59 @@
+<div class="hs-table-container">
+  <table class="hs-table">
+    <thead>
+      <tr>
+        <th>Orden</th>
+        <th>Foto</th>
+        <th>Nombre</th>
+        <th>Público</th>
+        <th>Tallas</th>
+        <th>Estado</th>
+        <th class="text-right">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of categories(); track c.id) {
+        <tr>
+          <td>
+            <span class="hs-order-badge">#{{ c.sortOrder }}</span>
+          </td>
+          <td>
+            <div class="hs-cat-thumbnail">
+              @if (c.imageUrl) {
+                <img [src]="c.imageUrl" alt="" class="hs-cat-img" loading="lazy" hsImgFallback />
+              } @else {
+                <div class="hs-cat-img-placeholder">
+                  <i class="pi pi-image" aria-hidden="true"></i>
+                </div>
+              }
+            </div>
+          </td>
+          <td class="hs-cell-name">
+            <strong class="hs-cat-name">{{ c.name }}</strong>
+          </td>
+          <td>{{ c.audience ?? 'Ambos' }}</td>
+          <td>
+            <span class="hs-uses-sizes-tag">
+              {{ c.usesSizes ? 'Maneja tallas (S, M, L...)' : 'Talla única / Accesorios' }}
+            </span>
+          </td>
+          <td>
+            <hs-status-pill [active]="c.isActive" />
+          </td>
+          <td class="text-right">
+            <hs-row-actions
+              kind="categoría"
+              [name]="c.name"
+              (edit)="edit.emit(c)"
+              (remove)="remove.emit(c)"
+            />
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="hs-table-empty-cell">Aún no hay categorías. Crea la primera.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

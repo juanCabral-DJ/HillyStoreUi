@@ -1,0 +1,82 @@
+// Campos de los formularios del panel.
+.hs-input,
+.hs-select,
+.hs-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.88rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--hs-border-strong);
+  background-color: var(--hs-surface);
+  color: var(--hs-text);
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: var(--p-primary-color);
+  }
+}
+
+.hs-input,
+.hs-select {
+  height: 2.75rem;
+}
+
+.hs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+
+  @media (max-width: 639px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.hs-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hs-text-soft);
+}
+
+.hs-form-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.hs-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 2.75rem;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    accent-color: var(--p-primary-color);
+  }
+}
+
+.hs-field-hint {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--hs-text-muted);
+}
+
+.hs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

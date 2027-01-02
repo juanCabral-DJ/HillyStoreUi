@@ -1,0 +1,51 @@
+<div class="hs-field">
+  <div class="hs-sizes-header-wrap">
+    <span class="hs-label" id="prodSizesLabel">Tallas de la prenda</span>
+    <span class="hs-hint">Elige las tallas que aplican:</span>
+  </div>
+  <div class="hs-sizes-selector" role="group" aria-labelledby="prodSizesLabel">
+    @for (s of options(); track s) {
+      <button
+        type="button"
+        class="hs-size-btn"
+        [class.hs-size-btn--selected]="isSelected(s)"
+        [attr.aria-pressed]="isSelected(s)"
+        (click)="toggle(s)"
+      >
+        {{ s }}
+      </button>
+    }
+  </div>
+  <div class="hs-custom-size">
+    <input
+      type="text"
+      class="hs-input"
+      aria-label="Otra talla"
+      placeholder="Otra talla, ej. 38"
+      [attr.maxlength]="maxLength"
+      [(ngModel)]="customSize"
+      (keydown.enter)="$event.preventDefault(); addCustom()"
+    />
+    <button type="button" class="hs-size-btn" (click)="addCustom()">Agregar</button>
+  </div>
+
+  @if (sizes().length > 0) {
+    <div class="hs-sizes-stock-manager">
+      <span class="hs-stock-manager-title">Disponibilidad por talla:</span>
+      <div class="hs-sizes-chips">
+        @for (s of sizes(); track s.label) {
+          <button
+            type="button"
+            class="hs-size-stock-chip"
+            [class.hs-size-stock-chip--instock]="s.inStock"
+            (click)="toggleStock(s.label)"
+            [attr.aria-pressed]="s.inStock"
+          >
+            <span class="hs-chip-label">{{ s.label }}</span>
+            <span class="hs-chip-status">{{ s.inStock ? '✓ En Stock' : '✗ Agotada' }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

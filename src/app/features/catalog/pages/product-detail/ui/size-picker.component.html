@@ -1,0 +1,31 @@
+<div class="hs-sizes-header">
+  <strong id="tallas-titulo">Selecciona tu talla:</strong>
+  @if (selected()) {
+    <span class="hs-selected-size-label">Talla elegida: {{ selected() }}</span>
+  }
+</div>
+
+<div class="hs-sizes-selector" role="group" aria-labelledby="tallas-titulo">
+  @for (size of sizes(); track size.id) {
+    <button
+      type="button"
+      class="hs-size-pill"
+      [class.hs-size-pill--selected]="selected() === size.label"
+      [class.hs-size-pill--disabled]="!size.inStock"
+      [disabled]="!size.inStock"
+      [attr.aria-pressed]="selected() === size.label"
+      (click)="picked.emit(size.label)"
+    >
+      {{ size.label }}
+      @if (!size.inStock) {
+        <span class="hs-size-pill__soldout">(Agotada)</span>
+      }
+    </button>
+  }
+</div>
+@if (missing()) {
+  <p class="hs-size-error" role="alert">
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+    Elige tu talla para continuar con el pedido.
+  </p>
+}

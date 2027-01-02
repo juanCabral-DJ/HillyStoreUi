@@ -1,146 +1,50 @@
 <div class="hs-admin-page">
-  <div class="hs-page-header">
-    <div>
-      <h1 class="hs-page-title">Preguntas Frecuentes (FAQ)</h1>
-      <p class="hs-page-subtitle">
-        Administra las respuestas a dudas comunes mostradas en el acordeón del inicio.
-      </p>
-    </div>
-    <button type="button" class="hs-btn-primary" (click)="openModal(null)">
+  <hs-page-header
+    heading="Preguntas Frecuentes (FAQ)"
+    subtitle="Administra las respuestas a dudas comunes mostradas en el acordeón del inicio."
+  >
+    <button type="button" class="hs-btn-primary" (click)="store.open(null)">
       <i class="pi pi-plus" aria-hidden="true"></i>
       <span>Nueva Pregunta</span>
     </button>
-  </div>
+  </hs-page-header>
 
-  <div class="hs-faqs-list">
-    @if (list.state().status === 'loading') {
-      <div class="hs-table-loading">
-        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-        <span>Cargando preguntas frecuentes...</span>
-      </div>
-    } @else if (list.state().status === 'error') {
-      <hs-load-error message="No pudimos cargar las preguntas." (retry)="list.reload()" />
-    } @else {
-      @for (faq of faqs(); track faq.id) {
-        <div class="hs-faq-card">
-          <div class="hs-faq-card__header">
-            <div class="hs-faq-title-wrap">
-              <span class="hs-order-badge">#{{ faq.sortOrder }}</span>
-              <h2 class="hs-faq-question">{{ faq.question }}</h2>
-            </div>
-            <div class="hs-faq-actions">
-              <span class="hs-status-pill" [class.hs-status-pill--active]="faq.isActive">
-                {{ faq.isActive ? 'Activa' : 'Oculta' }}
-              </span>
-              <button
-                type="button"
-                class="hs-btn-action hs-btn-action--edit"
-                (click)="openModal(faq)"
-                title="Editar pregunta"
-                [attr.aria-label]="'Editar: ' + faq.question"
-              >
-                <i class="pi pi-pencil" aria-hidden="true"></i>
-              </button>
-              <button
-                type="button"
-                class="hs-btn-action hs-btn-action--delete"
-                (click)="toDelete.set(faq)"
-                title="Eliminar pregunta"
-                [attr.aria-label]="'Eliminar: ' + faq.question"
-              >
-                <i class="pi pi-trash" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
-          <p class="hs-faq-answer">{{ faq.answer }}</p>
-        </div>
-      } @empty {
-        <p class="hs-faq-answer">Aún no hay preguntas. Crea la primera.</p>
-      }
+  @switch (store.list.state().status) {
+    @case ('loading') {
+      <hs-loading-message message="Cargando preguntas frecuentes..." />
     }
-  </div>
+    @case ('error') {
+      <hs-load-error message="No pudimos cargar las preguntas." (retry)="store.list.reload()" />
+    }
+    @default {
+      <app-faq-list
+        [faqs]="store.faqs()"
+        (edit)="store.open($event)"
+        (remove)="store.removal.ask($event)"
+      />
+    }
+  }
 
-  <p-dialog
-    [visible]="isModalOpen()"
-    (visibleChange)="closeModal()"
-    [modal]="true"
-    [draggable]="false"
-    [closable]="!saving()"
-    [closeOnEscape]="!saving()"
-    [header]="editing() ? 'Editar pregunta' : 'Nueva pregunta'"
-    [style]="{ width: '38rem', maxWidth: 'calc(100vw - 2rem)' }"
+  <hs-form-dialog
+    width="38rem"
+    [visible]="dialog.isOpen()"
+    [heading]="dialog.editing() ? 'Editar pregunta' : 'Nueva pregunta'"
+    [saveLabel]="dialog.editing() ? 'Guardar cambios' : 'Crear pregunta'"
+    [saving]="dialog.saving()"
+    [error]="dialog.error()"
+    (submitted)="store.save()"
+    (closed)="dialog.close()"
   >
-    <form class="hs-form" ngNoForm novalidate (submit)="$event.preventDefault(); saveFaq()">
-      <div class="hs-field">
-        <label class="hs-label" for="faqQ">Pregunta *</label>
-        <input
-          id="faqQ"
-          type="text"
-          class="hs-input"
-          placeholder="¿Cómo funciona el pedido de Shein?"
-          [(ngModel)]="formQuestion"
-        />
-      </div>
-
-      <div class="hs-field">
-        <label class="hs-label" for="faqA">Respuesta *</label>
-        <textarea
-          id="faqA"
-          class="hs-textarea"
-          rows="4"
-          placeholder="Explica la respuesta claramente con pocas palabras."
-          [(ngModel)]="formAnswer"
-        ></textarea>
-        <span class="hs-field-hint">
-          Escribe {{ '{anticipo}' }} o {{ '{dias}' }} y la tienda pondrá los valores de Ajustes.
-        </span>
-      </div>
-
-      <div class="hs-field">
-        <label class="hs-label" for="faqSort">Orden de aparición</label>
-        <input id="faqSort" type="number" class="hs-input" [(ngModel)]="formSortOrder" />
-      </div>
-
-      <div class="hs-form-checkboxes">
-        <label class="hs-checkbox-label">
-          <input type="checkbox" [(ngModel)]="formIsActive" />
-          <span>Visible en la sección de preguntas frecuentes del Inicio</span>
-        </label>
-      </div>
-
-      @if (formError()) {
-        <p class="hs-form-error" role="alert">
-          <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-          {{ formError() }}
-        </p>
-      }
-      <!-- Sin un botón submit dentro, Enter no envía el formulario -->
-      <button type="submit" hidden></button>
-    </form>
-
-    <ng-template #footer>
-      <p-button
-        label="Cancelar"
-        severity="secondary"
-        [disabled]="saving()"
-        (onClick)="closeModal()"
-      />
-      <p-button
-        [label]="editing() ? 'Guardar cambios' : 'Crear pregunta'"
-        icon="pi pi-save"
-        [loading]="saving()"
-        (onClick)="saveFaq()"
-      />
-    </ng-template>
-  </p-dialog>
+    <app-faq-form [(draft)]="dialog.draft" />
+  </hs-form-dialog>
 
   <hs-confirm-dialog
     title="¿Eliminar pregunta?"
-    [visible]="toDelete() !== null"
-    [busy]="deleting()"
-    (confirmed)="deleteFaq()"
-    (cancelled)="toDelete.set(null)"
+    [visible]="store.removal.target() !== null"
+    [busy]="store.removal.busy()"
+    (confirmed)="store.delete()"
+    (cancelled)="store.removal.cancel()"
   >
-    ¿Seguro que deseas eliminar <strong>"{{ toDelete()?.question }}"</strong>?
+    ¿Seguro que deseas eliminar <strong>"{{ store.removal.target()?.question }}"</strong>?
   </hs-confirm-dialog>
 </div>
