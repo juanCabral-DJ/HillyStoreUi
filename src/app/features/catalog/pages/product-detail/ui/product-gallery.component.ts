@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
-import { Audience, ProductImageDto } from '../../../../../shared/contracts';
+import { ProductImageDto } from '../../../../../shared/contracts';
 import { ImgFallbackDirective, PRODUCT_PLACEHOLDER } from '../../../../../shared/ui';
 
 /** Fotos de la prenda con miniaturas. */
@@ -13,8 +13,10 @@ import { ImgFallbackDirective, PRODUCT_PLACEHOLDER } from '../../../../../shared
 export class ProductGalleryComponent {
   readonly images = input.required<ProductImageDto[]>();
   readonly name = input.required<string>();
-  readonly audience = input.required<Audience>();
-  readonly inStock = input.required<boolean>();
+  /** Etiqueta sobre la foto: "Oferta" o "Agotada" */
+  readonly tag = input<string | null>(null);
+  /** Foto apagada si no queda ninguna */
+  readonly dimmed = input(false);
 
   /** Vuelve a la primera foto al cambiar de prenda */
   protected readonly index = linkedSignal({ source: this.images, computation: () => 0 });

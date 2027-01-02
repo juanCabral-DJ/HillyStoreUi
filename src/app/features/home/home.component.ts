@@ -9,24 +9,35 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { ApiClient, SeoService, SettingsService, WhatsappService } from '../../core';
+import { AnimateOnScroll } from 'primeng/animateonscroll';
+import {
+  ApiClient,
+  SeoService,
+  SettingsService,
+  SheinEntryService,
+  WhatsappService,
+} from '../../core';
 import { createLoadable } from '../../shared/utils';
-import { HOME_INQUIRIES } from './data/home-inquiries';
 import { keepAligned } from './data/keep-aligned';
 import { CategoriesComponent } from './ui/categories/categories.component';
 import { FaqAccordionComponent } from './ui/faq-accordion/faq-accordion.component';
+import { FeaturedProductsComponent } from './ui/featured-products/featured-products.component';
 import { HeroComponent } from './ui/hero/hero.component';
 import { SheinStepsComponent } from './ui/shein-steps/shein-steps.component';
-import { StockCarouselComponent } from './ui/stock-carousel/stock-carousel.component';
 import { StoreLocationComponent } from './ui/store-location/store-location.component';
+
+/** Mensaje de WhatsApp del botón "Escribir" */
+const STORE_QUESTION =
+  '¡Hola HillyStore! Tengo una pregunta sobre sus prendas y pedidos que me gustaría consultar.';
 
 /** Página de inicio: pide los datos y los reparte a cada sección. */
 @Component({
   selector: 'app-home',
   imports: [
+    AnimateOnScroll,
     HeroComponent,
     SheinStepsComponent,
-    StockCarouselComponent,
+    FeaturedProductsComponent,
     CategoriesComponent,
     FaqAccordionComponent,
     StoreLocationComponent,
@@ -38,7 +49,8 @@ export class HomeComponent {
   private readonly api = inject(ApiClient);
   protected readonly settings = inject(SettingsService);
   protected readonly whatsapp = inject(WhatsappService);
-  protected readonly inquiries = HOME_INQUIRIES;
+  protected readonly sheinEntry = inject(SheinEntryService);
+  protected readonly question = STORE_QUESTION;
 
   // Los datos se piden aquí y no en cada sección: las secciones diferidas se hidratan
   // al hacer scroll, cuando la caché de transferencia del servidor ya caducó.

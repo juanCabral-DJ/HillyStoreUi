@@ -8,13 +8,12 @@ import { Skeleton } from 'primeng/skeleton';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true' },
   template: `
-    <p-skeleton width="100%" height="520px" borderRadius="1.5rem" />
+    <p-skeleton width="100%" height="520px" borderRadius="1rem" />
     <div class="info">
-      <p-skeleton width="30%" height="1.25rem" />
       <p-skeleton width="90%" height="2.5rem" />
       <p-skeleton width="40%" height="2rem" />
       <p-skeleton width="100%" height="6rem" borderRadius="1rem" />
-      <p-skeleton width="100%" height="3.5rem" borderRadius="9999px" />
+      <p-skeleton width="100%" height="3.5rem" borderRadius="0.625rem" />
     </div>
   `,
   styles: `

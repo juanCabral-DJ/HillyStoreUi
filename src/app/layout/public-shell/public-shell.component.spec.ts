@@ -70,12 +70,15 @@ describe('PublicShellComponent', () => {
       ['Camisas', 'Jeans', 'Ver todo'],
     ]);
   });
-  it('should search in the catalog and leave only its own search box there', async () => {
+  it('should search from any page and keep the filters inside the catalog', async () => {
     const { root, search, router, fixture } = await create(of([]));
     await search(' lino ');
     expect(router.url).toBe('/catalogo?buscar=lino');
+    await router.navigateByUrl('/catalogo?publico=Hombres&buscar=lino&pagina=3');
     await fixture.whenStable();
-    expect(root.querySelector('app-store-search')).toBeNull();
+    expect(root.querySelector<HTMLInputElement>('.hs-header input')!.value).toBe('lino');
+    await search('polo');
+    expect(router.url).toBe('/catalogo?publico=Hombres&buscar=polo');
   });
 
   it('should keep the menu useful when the categories fail', async () => {
@@ -86,5 +89,12 @@ describe('PublicShellComponent', () => {
     const { search, router } = await create(of([]));
     await search('   ');
     expect(router.url).toBe('/');
+  });
+  it('should remove the search with an empty text', async () => {
+    const { search, router, fixture } = await create(of([]));
+    await router.navigateByUrl('/catalogo?talla=M&buscar=lino');
+    await fixture.whenStable();
+    await search('');
+    expect(router.url).toBe('/catalogo?talla=M');
   });
 });

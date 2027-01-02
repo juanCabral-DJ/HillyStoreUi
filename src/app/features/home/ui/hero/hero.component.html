@@ -1,43 +1,22 @@
 <section class="hs-hero">
-  <div class="hs-container hs-hero__grid">
-    <!-- Columna Izquierda: Textos y Acciones -->
-    <div class="hs-hero__content">
-      <span class="hs-hero__eyebrow">BANÍ · REP. DOM.</span>
+  <div class="hs-hero__content">
+    <h1>Ropa lista en Baní, y lo que quieras de Shein</h1>
+    <p>
+      Pruébatela en la tienda o recíbela hoy en tu casa. Lo de Shein te llega en
+      {{ deliveryDays() }}, sin tarjeta internacional.
+    </p>
+    <a routerLink="/catalogo">Ver ropa disponible</a>
+    <hs-shein-link-box [dark]="true" (started)="sheinStarted.emit($event)" />
+  </div>
 
-      <h1 class="hs-hero__title">Tu estilo, en stock o desde Shein</h1>
-
-      <p class="hs-hero__desc">
-        Ropa para mujeres y hombres, accesorios y colonias. Pide por WhatsApp, rápido y sin
-        complicaciones.
-      </p>
-
-      <div class="hs-hero__actions">
-        <button type="button" class="hs-btn-whatsapp" (click)="order.emit()">
-          Pedir por WhatsApp
-        </button>
-
-        <a routerLink="/catalogo" class="hs-btn-stock"> Ver el stock </a>
-      </div>
-
-      <p class="hs-hero__note">
-        Reserva con el {{ depositPercentage() }}% · Llega en
-        {{ deliveryDays() }}
-      </p>
-    </div>
-
-    <!-- Columna Derecha: Tarjeta de Foto Principal -->
-    <div class="hs-hero__media">
-      <div class="hs-hero__media-card">
-        <img
-          ngSrc="hero"
-          ngSrcset="340w, 450w, 680w, 825w"
-          sizes="(min-width: 1024px) 450px, (min-width: 768px) 400px, 340px"
-          fill
-          priority
-          class="object-cover hs-hero__media-placeholder"
-          alt="Prendas de la tienda HillyStore en Baní"
-        />
-      </div>
-    </div>
+  <div class="hs-hero__photo">
+    <img
+      ngSrc="hero"
+      ngSrcset="340w, 450w, 680w, 825w"
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      fill
+      priority
+      alt="Perchero con ropa de la tienda"
+    />
   </div>
 </section>

@@ -2,6 +2,7 @@ import { Component, effect, inject, viewChild } from '@angular/core';
 import { PlatformService } from '../../../../core/platform';
 import { SeoService } from '../../../../core/seo';
 import { SettingsService } from '../../../../core/settings';
+import { SheinEntryService } from '../../../../core/shein';
 import { WhatsappService } from '../../../../core/whatsapp';
 import { findLinks } from './data/shein-draft';
 import { SheinOrderStore } from './data/shein-order.store';
@@ -35,6 +36,7 @@ export class SheinOrdersComponent {
   private readonly linkEntry = viewChild.required(SheinLinkEntryComponent);
 
   constructor() {
+    this.store.startWith(inject(SheinEntryService).received());
     const seo = inject(SeoService);
     effect(() => {
       const deposit = this.settings.depositPercentage();

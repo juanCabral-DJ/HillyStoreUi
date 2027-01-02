@@ -22,7 +22,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       padding: 2.5rem 1.25rem;
       text-align: center;
       border: 1px dashed var(--hs-border-strong);
-      border-radius: 1.25rem;
+      border-radius: 1rem;
       background: var(--hs-surface);
       color: var(--hs-text-soft);
     }
@@ -40,7 +40,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       min-height: 2.75rem;
       padding: 0 1.25rem;
       border: 0;
-      border-radius: 9999px;
+      border-radius: var(--hs-radius);
       font: inherit;
       font-weight: 700;
       cursor: pointer;

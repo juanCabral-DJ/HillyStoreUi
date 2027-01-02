@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 })
 export class PurchaseActionsComponent {
   readonly canOrder = input.required<boolean>();
+  readonly hasSizes = input(false);
   readonly order = output<void>();
   readonly tryInStore = output<void>();
   readonly askRestock = output<void>();

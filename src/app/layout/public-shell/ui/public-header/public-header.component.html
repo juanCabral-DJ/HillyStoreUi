@@ -29,6 +29,15 @@
       }
       <a
         class="hs-nav__link"
+        routerLink="/catalogo"
+        [queryParams]="offerParams"
+        routerLinkActive="hs-nav__link--active"
+        [routerLinkActiveOptions]="audienceMatch"
+        ariaCurrentWhenActive="page"
+        >Ofertas</a
+      >
+      <a
+        class="hs-nav__link"
         routerLink="/pedidos-shein"
         routerLinkActive="hs-nav__link--active"
         ariaCurrentWhenActive="page"
@@ -36,9 +45,11 @@
       >
     </nav>
 
-    @if (showSearch()) {
-      <app-store-search class="hs-header__search" (searched)="searched.emit($event)" />
-    }
+    <app-store-search
+      class="hs-header__search"
+      [value]="searchText()"
+      (searched)="searched.emit($event)"
+    />
 
     <button
       type="button"
@@ -53,11 +64,9 @@
 </header>
 
 <!-- En el teléfono el buscador va debajo y no se queda fijo, para no tapar las prendas -->
-@if (showSearch()) {
-  <div class="hs-container hs-phone-search">
-    <app-store-search (searched)="searched.emit($event)" />
-  </div>
-}
+<div class="hs-container hs-phone-search">
+  <app-store-search [value]="searchText()" (searched)="searched.emit($event)" />
+</div>
 
 <!-- Menú del teléfono -->
 <p-drawer [(visible)]="menuOpen" position="left" styleClass="hs-store-menu border-none!">
@@ -94,6 +103,13 @@
         </ul>
       </details>
     }
+    <a
+      class="hs-menu__row"
+      routerLink="/catalogo"
+      [queryParams]="offerParams"
+      (click)="menuOpen.set(false)"
+      >Ofertas</a
+    >
     <a class="hs-menu__row" routerLink="/pedidos-shein" (click)="menuOpen.set(false)"
       >Encargar de Shein</a
     >

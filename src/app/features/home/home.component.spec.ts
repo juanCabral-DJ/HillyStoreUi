@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { NEVER, Observable, of, throwError } from 'rxjs';
 import { stubBrowserApis } from '../../../testing/fixtures';
@@ -36,8 +36,8 @@ describe('HomeComponent', () => {
     return fixture.nativeElement;
   }
 
-  const askForAccount = (root: HTMLElement) =>
-    root.querySelector<HTMLButtonElement>('.hs-delivery__link')!.click();
+  const write = (root: HTMLElement) =>
+    root.querySelector<HTMLButtonElement>('app-store-location button')!.click();
 
   beforeEach(() => {
     stubBrowserApis();
@@ -49,29 +49,40 @@ describe('HomeComponent', () => {
     const { textContent: text } = await create(
       of({ ...DEFAULT_STORE_SETTINGS, depositPercentage: 30, sheinMaxDays: 25 }),
     );
-    expect(text).toContain('Reserva con el 30%');
+    expect(text).toContain('Aparta con el 30%');
     expect(text).toContain('15 a 25 días');
   });
 
-  it('should ask for the bank account by WhatsApp', async () => {
-    askForAccount(await create(of({ ...DEFAULT_STORE_SETTINGS, whatsAppNumber: '8295551234' })));
-    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toContain('números de cuenta');
+  it('should write to the store by WhatsApp', async () => {
+    write(await create(of({ ...DEFAULT_STORE_SETTINGS, whatsAppNumber: '8295551234' })));
+    expect(decodeURIComponent(String(open.mock.calls[0][0]))).toContain('Tengo una pregunta');
   });
 
   it.each([
     ['the API fails', throwError(() => new Error('500'))],
     ['the API never answers', NEVER],
   ])('should show the default 50%% deposit when %s', async (_, settings$) => {
-    expect((await create(settings$)).textContent).toContain('Reserva con el 50%');
+    expect((await create(settings$)).textContent).toContain('Aparta con el 50%');
   });
 
   it('should not open WhatsApp when the store has no number', async () => {
-    askForAccount(await create(of({ ...DEFAULT_STORE_SETTINGS, whatsAppNumber: '' })));
+    write(await create(of({ ...DEFAULT_STORE_SETTINGS, whatsAppNumber: '' })));
     expect(open).not.toHaveBeenCalled();
   });
 
   it('should write to the default store number when the API fails', async () => {
-    askForAccount(await create(throwError(() => new Error('500'))));
+    write(await create(throwError(() => new Error('500'))));
     expect(String(open.mock.calls[0][0])).toContain('wa.me/18097783748?');
+  });
+
+  it('should carry the pasted Shein link to the order page without leaving it in the URL', async () => {
+    const root = await create(NEVER);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const form = root.querySelector<HTMLFormElement>('hs-shein-link-box form')!;
+    form.querySelector('input')!.value = ' https://shein.top/a ';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(navigate).toHaveBeenCalledWith(['/pedidos-shein'], {
+      info: { sheinEntry: 'https://shein.top/a' },
+    });
   });
 });

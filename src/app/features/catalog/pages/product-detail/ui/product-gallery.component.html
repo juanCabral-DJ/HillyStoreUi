@@ -3,17 +3,14 @@
     [src]="current()"
     [alt]="name()"
     class="hs-gallery-main__img"
+    [class.hs-gallery-main__img--dimmed]="dimmed()"
     fetchpriority="high"
     hsImgFallback
   />
 
-  <!-- Badges flotantes -->
-  <div class="hs-gallery-main__badges">
-    <span class="hs-tag" [class.hs-tag--stock]="inStock()">
-      {{ inStock() ? 'En stock en Baní' : 'Agotada' }}
-    </span>
-    <span class="hs-tag">{{ audience() }}</span>
-  </div>
+  @if (tag(); as tag) {
+    <span class="hs-tag">{{ tag }}</span>
+  }
 </div>
 
 <!-- Miniaturas -->
@@ -26,7 +23,7 @@
         [class.hs-thumb-btn--active]="index() === idx"
         [attr.aria-pressed]="index() === idx"
         (click)="index.set(idx)"
-        [attr.aria-label]="'Ver imagen ' + (idx + 1)"
+        [attr.aria-label]="'Ver foto ' + (idx + 1)"
       >
         <img [src]="img.url" alt="" loading="lazy" hsImgFallback />
       </button>

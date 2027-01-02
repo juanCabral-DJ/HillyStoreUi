@@ -1,19 +1,22 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ResponseStatusService } from '../../../../core/platform';
 import { SeoService } from '../../../../core/seo';
 import { SettingsService } from '../../../../core/settings';
 import { WhatsappService } from '../../../../core/whatsapp';
-import { EmptyStateComponent, LoadErrorComponent } from '../../../../shared/ui';
+import {
+  EmptyStateComponent,
+  LoadErrorComponent,
+  PriceComponent,
+  ProductSectionComponent,
+} from '../../../../shared/ui';
+import { formatDay } from '../../../../shared/utils';
 import { ProductDetailStore } from './data/product-detail.store';
 import { fittingInquiry, restockInquiry } from './data/product-inquiries';
-import { ProductBreadcrumbsComponent } from './ui/product-breadcrumbs.component';
 import { ProductDetailSkeletonComponent } from './ui/product-detail-skeleton.component';
 import { ProductGalleryComponent } from './ui/product-gallery.component';
 import { PurchaseActionsComponent } from './ui/purchase-actions.component';
 import { PurchaseBarComponent } from './ui/purchase-bar.component';
-import { RelatedProductsComponent } from './ui/related-products.component';
 import { SizePickerComponent } from './ui/size-picker.component';
 import { StoreBenefitsComponent } from './ui/store-benefits.component';
 
@@ -21,15 +24,14 @@ import { StoreBenefitsComponent } from './ui/store-benefits.component';
 @Component({
   selector: 'app-product-detail',
   imports: [
-    DecimalPipe,
     EmptyStateComponent,
     LoadErrorComponent,
-    ProductBreadcrumbsComponent,
+    PriceComponent,
     ProductDetailSkeletonComponent,
     ProductGalleryComponent,
+    ProductSectionComponent,
     PurchaseActionsComponent,
     PurchaseBarComponent,
-    RelatedProductsComponent,
     RouterLink,
     SizePickerComponent,
     StoreBenefitsComponent,
@@ -48,6 +50,16 @@ export class ProductDetailComponent {
     SizePickerComponent,
     { read: ElementRef },
   );
+
+  protected readonly offerDeadline = computed(() => {
+    const endsOn = this.store.product()?.offerEndsOn;
+    const day = endsOn ? formatDay(endsOn) : null;
+    return day && `Oferta hasta el ${day}`;
+  });
+  protected readonly relatedHeading = computed(() => {
+    if (!this.store.related().similar) return 'Disponible hoy en la tienda';
+    return this.store.canOrder() ? 'También te puede gustar' : 'Parecidas que sí tenemos hoy';
+  });
 
   constructor() {
     effect(() => this.updatePageInfo());
@@ -77,9 +89,10 @@ export class ProductDetailComponent {
     this.whatsapp.openGeneralInquiry(fittingInquiry(product, this.store.selectedSize()));
   }
 
-  protected askRestock(): void {
+  /** Sin tallas pregunta por la prenda entera */
+  protected askRestock(sizes: readonly string[] = []): void {
     const product = this.store.product();
-    if (product) this.whatsapp.openGeneralInquiry(restockInquiry(product));
+    if (product) this.whatsapp.openGeneralInquiry(restockInquiry(product, sizes));
   }
 
   private updatePageInfo(): void {

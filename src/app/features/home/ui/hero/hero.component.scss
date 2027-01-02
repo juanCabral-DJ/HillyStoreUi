@@ -1,157 +1,85 @@
 .hs-hero {
-  padding: 2.5rem 0 3.5rem;
-  background-color: var(--hs-pink);
+  display: flex;
+  flex-direction: column-reverse;
+  background: var(--hs-pink);
   color: var(--hs-on-pink);
-}
-
-.hs-hero__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-  align-items: center;
 
   @media (min-width: 1024px) {
-    grid-template-columns: 1.15fr 1fr;
-    gap: 3.5rem;
-    padding-top: 1.5rem;
-    padding-bottom: 1.5rem;
-  }
-}
-
-.hs-hero__content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  animation: hsFadeIn 0.35s ease-out;
-}
-
-.hs-hero__eyebrow {
-  display: inline-block;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: inherit;
-  margin-bottom: 1.25rem;
-}
-
-.hs-hero__title {
-  font-family: var(--hs-font-display);
-  font-size: 2.5rem;
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin: 0 0 1.25rem;
-  color: inherit;
-
-  @media (min-width: 768px) {
-    font-size: 3.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
-  @media (min-width: 1280px) {
-    font-size: 4rem;
-  }
-}
+  &__content {
+    padding: 1.6rem 1rem 1.9rem;
 
-.hs-hero__desc {
-  font-size: 1rem;
-  line-height: 1.6;
-  color: inherit;
-  margin: 0 0 2rem;
-  max-width: 520px;
-}
+    // El texto empieza donde empieza el resto de la página
+    @media (min-width: 768px) {
+      padding-inline: 1.5rem;
+    }
 
-.hs-hero__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  margin-bottom: 1.5rem;
-}
-
-.hs-btn-whatsapp {
-  padding: 0.75rem 1.4rem;
-  border-radius: var(--hs-radius);
-  font-size: 0.95rem;
-  font-weight: 700;
-  font-family: inherit;
-  border: none;
-  cursor: pointer;
-  background-color: var(--hs-on-pink);
-  color: #ffffff;
-  transition:
-    transform 0.15s ease,
-    opacity 0.15s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    opacity: 0.92;
-  }
-}
-
-.hs-btn-stock {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.72rem 1.35rem;
-  border-radius: var(--hs-radius);
-  font-size: 0.95rem;
-  font-weight: 600;
-  font-family: inherit;
-  text-decoration: none;
-  border: 1.5px solid currentColor;
-  color: inherit;
-  background: transparent;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.45);
-  }
-}
-
-.hs-hero__note {
-  font-size: 0.875rem;
-  color: inherit;
-  margin: 0;
-}
-
-/* Columna de Foto */
-.hs-hero__media {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  animation: hsFadeIn 0.45s ease-out;
-
-  @media (min-width: 1024px) {
-    justify-content: flex-end;
-  }
-}
-
-.hs-hero__media-card {
-  position: relative;
-  width: 100%;
-  max-width: 340px;
-  aspect-ratio: 1 / 1;
-  border-radius: 1.75rem;
-  overflow: hidden;
-  background-color: var(--hs-surface-muted);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.1);
-
-  @media (min-width: 768px) {
-    max-width: 400px;
+    @media (min-width: 1024px) {
+      padding: 3.75rem 3rem 3.25rem max(1.5rem, calc(50vw - 38.5rem));
+    }
   }
 
-  @media (min-width: 1024px) {
-    max-width: 450px;
+  h1 {
+    margin: 0;
+    font-family: var(--hs-font-display);
+    font-size: clamp(2.5rem, 4.7vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.03;
   }
 
-  img {
+  p {
+    max-width: 30rem;
+    margin: 1rem 0 1.4rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+
+    @media (min-width: 1024px) {
+      margin: 1.25rem 0 1.75rem;
+      font-size: 1.1875rem;
+    }
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    border-radius: inherit;
+    min-height: 3.5rem;
+    padding: 0 2rem;
+    border-radius: var(--hs-radius);
+    background: var(--hs-on-pink);
+    color: #ffffff;
+    font-size: 1.0625rem;
+    font-weight: 700;
+
+    @media (min-width: 640px) {
+      width: auto;
+    }
+
+    &:focus-visible {
+      outline-color: var(--hs-on-pink);
+    }
+  }
+
+  hs-shein-link-box {
+    max-width: 34rem;
+    margin-top: 1.25rem;
+
+    @media (min-width: 1024px) {
+      margin-top: 2.25rem;
+    }
+  }
+
+  &__photo {
+    position: relative;
+    min-height: 18.75rem;
+
+    img {
+      object-fit: cover;
+      object-position: 50% 42%;
+    }
   }
 }

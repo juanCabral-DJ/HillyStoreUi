@@ -1,0 +1,49 @@
+@for (group of groups(); track group.param) {
+  <fieldset>
+    <legend>{{ group.label }}</legend>
+    @if (group.compact) {
+      <div class="sizes">
+        @for (option of group.options; track option.value) {
+          <!-- Pulsar la elegida la quita -->
+          <button
+            type="button"
+            [attr.aria-pressed]="option.value === group.value"
+            (click)="
+              changed.emit({
+                param: group.param,
+                value: option.value === group.value ? null : option.value,
+              })
+            "
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    } @else {
+      @for (option of group.options; track option.value) {
+        <label>
+          <input
+            type="radio"
+            [name]="name() + '-' + group.param"
+            [checked]="option.value === group.value"
+            (change)="changed.emit({ param: group.param, value: option.value })"
+          />
+          {{ option.label }}
+        </label>
+      }
+    }
+  </fieldset>
+}
+
+<fieldset>
+  <legend>Precio</legend>
+  <label>
+    <input
+      #offer
+      type="checkbox"
+      [checked]="onOffer()"
+      (change)="changed.emit({ param: 'ofertas', value: offer.checked ? '1' : null })"
+    />
+    Solo ofertas
+  </label>
+</fieldset>

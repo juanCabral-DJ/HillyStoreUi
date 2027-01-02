@@ -1,89 +1,100 @@
-<div class="hs-product-page">
-  <div class="hs-container">
-    <app-product-breadcrumbs [product]="store.product()" />
+<div class="hs-container hs-product-page">
+  @if (store.product(); as product) {
+    <a
+      class="hs-product-back"
+      routerLink="/catalogo"
+      [queryParams]="{ publico: product.audience, categoria: product.categorySlug }"
+    >
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      {{ product.categoryName }} de {{ product.audience === 'Mujeres' ? 'mujer' : 'hombre' }}
+    </a>
 
-    @if (store.product(); as product) {
-      <!-- Contenedor Principal: 2 Columnas -->
-      <article class="hs-product-showcase">
-        <app-product-gallery
-          [images]="product.images"
-          [name]="product.name"
-          [audience]="product.audience"
-          [inStock]="store.canOrder()"
+    <article class="hs-product-showcase">
+      <app-product-gallery
+        [images]="product.images"
+        [name]="product.name"
+        [tag]="store.canOrder() ? (product.originalPrice ? 'Oferta' : null) : 'Agotada'"
+        [dimmed]="!store.canOrder()"
+      />
+
+      <div class="hs-info-col">
+        <div>
+          <h1 class="hs-info-title">{{ product.name }}</h1>
+          <hs-price
+            class="hs-info-price"
+            [class.hs-info-price--muted]="!store.canOrder()"
+            [price]="product.price"
+            [originalPrice]="product.originalPrice"
+          />
+          @if (store.canOrder() && offerDeadline()) {
+            <p class="hs-info-offer">{{ offerDeadline() }}</p>
+          }
+        </div>
+
+        @if (store.canOrder() && store.sizes().length > 0) {
+          <app-size-picker
+            [sizes]="store.sizes()"
+            [selected]="store.selectedSize()"
+            [soldOut]="store.soldOutSizes()"
+            [missing]="store.sizeMissing()"
+            (picked)="store.selectSize($event)"
+            (askRestock)="askRestock(store.soldOutSizes())"
+          />
+        }
+
+        <app-purchase-actions
+          [canOrder]="store.canOrder()"
+          [hasSizes]="store.sizes().length > 0"
+          (order)="order()"
+          (tryInStore)="askFitting()"
+          (askRestock)="askRestock()"
         />
 
-        <div class="hs-info-col">
-          <a
-            routerLink="/catalogo"
-            [queryParams]="{ categoria: product.categorySlug }"
-            class="hs-info-category"
-          >
-            {{ product.categoryName }}
-          </a>
-
-          <h1 class="hs-info-title">{{ product.name }}</h1>
-
-          <div class="hs-info-price">
-            <span class="hs-currency">RD$</span>
-            <span class="hs-amount">{{ product.price | number: '1.0-0' }}</span>
-          </div>
-
-          @if (store.sizes().length > 0) {
-            <app-size-picker
-              [sizes]="store.sizes()"
-              [selected]="store.selectedSize()"
-              [missing]="store.sizeMissing()"
-              (picked)="store.selectSize($event)"
-            />
-          }
-
-          <app-purchase-actions
-            [canOrder]="store.canOrder()"
-            (order)="order()"
-            (tryInStore)="askFitting()"
-            (askRestock)="askRestock()"
-          />
-
+        @if (store.canOrder()) {
           <app-store-benefits
             [address]="settings.settings().address"
             [hours]="settings.hoursRange()"
           />
+        }
 
-          @if (product.description) {
-            <div class="hs-description-box">
-              <h2>Descripción de la prenda</h2>
-              <p>{{ product.description }}</p>
-            </div>
-          }
-        </div>
-      </article>
+        @if (product.description) {
+          <div class="hs-description-box">
+            <h2>Sobre esta prenda</h2>
+            <p>{{ product.description }}</p>
+          </div>
+        }
+      </div>
+    </article>
 
-      <app-purchase-bar
-        [price]="product.price"
-        [size]="store.selectedSize()"
-        [canOrder]="store.canOrder()"
-        [mustChooseSize]="store.mustChooseSize()"
-        (order)="order()"
-        (askRestock)="askRestock()"
+    <app-purchase-bar
+      [price]="product.price"
+      [size]="store.selectedSize()"
+      [canOrder]="store.canOrder()"
+      [mustChooseSize]="store.mustChooseSize()"
+      (order)="order()"
+      (askRestock)="askRestock()"
+    />
+
+    @if (store.related().products.length > 0) {
+      <hs-product-section
+        class="hs-section"
+        [heading]="relatedHeading()"
+        [products]="store.related().products"
       />
-
-      @if (store.related().length > 0) {
-        <app-related-products [products]="store.related()" />
-      }
-    } @else if (store.notFound()) {
-      <hs-empty-state icon="pi pi-exclamation-circle" heading="Prenda no encontrada">
-        Esta prenda no existe o ha sido retirada del catálogo.
-        <a actions routerLink="/catalogo" class="hs-pill-btn">
-          <i class="pi pi-arrow-left" aria-hidden="true"></i> Volver al catálogo
-        </a>
-      </hs-empty-state>
-    } @else if (store.load.state().status === 'error') {
-      <hs-load-error
-        message="No pudimos cargar esta prenda. Revisa tu conexión e inténtalo de nuevo."
-        (retry)="store.load.reload()"
-      />
-    } @else {
-      <app-product-detail-skeleton />
     }
-  </div>
+  } @else if (store.notFound()) {
+    <hs-empty-state icon="pi pi-exclamation-circle" heading="Prenda no encontrada">
+      Esta prenda no existe o ha sido retirada del catálogo.
+      <a actions routerLink="/catalogo" class="hs-pill-btn">
+        <i class="pi pi-arrow-left" aria-hidden="true"></i> Volver al catálogo
+      </a>
+    </hs-empty-state>
+  } @else if (store.load.state().status === 'error') {
+    <hs-load-error
+      message="No pudimos cargar esta prenda. Revisa tu conexión e inténtalo de nuevo."
+      (retry)="store.load.reload()"
+    />
+  } @else {
+    <app-product-detail-skeleton />
+  }
 </div>

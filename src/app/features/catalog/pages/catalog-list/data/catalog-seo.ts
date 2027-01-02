@@ -1,7 +1,15 @@
 import { CatalogFilters } from './catalog-filters';
 
 /** Título y descripción del catálogo según los filtros elegidos */
-export function catalogSeo({ audience, category }: CatalogFilters, categoryName?: string) {
+export function catalogSeo({ audience, category, onOffer }: CatalogFilters, categoryName?: string) {
+  if (onOffer && !categoryName && !audience) {
+    return {
+      title: 'Ofertas de Ropa en Baní | HillyStore',
+      description:
+        'Ropa rebajada y disponible hoy en Baní, para mujeres y hombres. Pide fácil por WhatsApp.',
+      canonicalPath: '/catalogo?ofertas=1',
+    };
+  }
   const subject = [categoryName ?? 'Ropa', audience && `para ${audience}`]
     .filter(Boolean)
     .join(' ');

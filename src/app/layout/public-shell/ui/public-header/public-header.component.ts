@@ -19,8 +19,8 @@ const AUDIENCES: readonly Audience[] = ['Mujeres', 'Hombres'];
 export class PublicHeaderComponent {
   readonly isDark = input.required<boolean>();
   readonly categories = input<readonly CategoryDto[]>([]);
-  /** El catálogo ya tiene su propio buscador */
-  readonly showSearch = input(true);
+  /** Búsqueda aplicada en el catálogo */
+  readonly searchText = input('');
   readonly themeToggled = output<void>();
   readonly searched = output<string>();
 
@@ -32,6 +32,8 @@ export class PublicHeaderComponent {
       categories: this.categories().filter((c) => fitsAudience(c, name)),
     })),
   );
+
+  protected readonly offerParams = { ofertas: '1' };
 
   /** "Mujeres" sigue marcado al elegir una categoría o pasar de página */
   protected readonly audienceMatch: IsActiveMatchOptions = {

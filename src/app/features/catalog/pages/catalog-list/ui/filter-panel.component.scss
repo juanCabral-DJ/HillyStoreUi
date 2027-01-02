@@ -1,0 +1,68 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-family: var(--hs-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--hs-text);
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  color: var(--hs-text);
+  cursor: pointer;
+}
+
+input {
+  flex-shrink: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  accent-color: var(--hs-text);
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+
+  button {
+    min-width: 3rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 1.5px solid var(--hs-border-strong);
+    border-radius: var(--hs-radius);
+    background: var(--hs-surface);
+    color: var(--hs-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--hs-text);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--hs-text);
+      background: var(--hs-pink);
+      color: var(--hs-on-pink);
+    }
+  }
+}

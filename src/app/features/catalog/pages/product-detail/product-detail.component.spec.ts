@@ -3,7 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { NEVER, of, throwError } from 'rxjs';
-import { apiError, detail, stubBrowserApis } from '../../../../../testing/fixtures';
+import {
+  apiError,
+  detail,
+  listItem,
+  pageOf,
+  stubBrowserApis,
+} from '../../../../../testing/fixtures';
 import { ApiClient } from '../../../../core/api';
 import { WhatsappService } from '../../../../core/whatsapp';
 import { ProductDetailStore } from './data/product-detail.store';
@@ -12,6 +18,8 @@ import { ProductDetailComponent } from './product-detail.component';
 describe('ProductDetailComponent', () => {
   const getProductBySlug = vi.fn();
   const openStockOrder = vi.fn();
+  const openGeneralInquiry = vi.fn();
+  const getProducts = vi.fn();
   let response: ResponseInit;
 
   function create() {
@@ -23,6 +31,8 @@ describe('ProductDetailComponent', () => {
       return root.querySelector('.hs-buy-bar')!;
     };
     return {
+      root,
+      fixture,
       store: fixture.debugElement.injector.get(ProductDetailStore),
       bar: () => bar().textContent,
       order: () => bar().querySelector('button')!.click(),
@@ -34,6 +44,8 @@ describe('ProductDetailComponent', () => {
     stubBrowserApis();
     response = { status: 200 };
     openStockOrder.mockReset();
+    openGeneralInquiry.mockReset();
+    getProducts.mockReset().mockReturnValue(of(pageOf([])));
     getProductBySlug.mockReset().mockReturnValue(of(detail()));
     TestBed.configureTestingModule({
       providers: [
@@ -48,11 +60,12 @@ describe('ProductDetailComponent', () => {
           provide: ApiClient,
           useValue: {
             getProductBySlug,
-            getFeaturedProducts: () => of([]),
+            getProducts,
+            getFeaturedProducts: () => of([listItem({ slug: 'bolso', name: 'Bolso' })]),
             getSettings: () => NEVER,
           },
         },
-        { provide: WhatsappService, useValue: { openStockOrder, openGeneralInquiry: vi.fn() } },
+        { provide: WhatsappService, useValue: { openStockOrder, openGeneralInquiry } },
       ],
     });
   });
@@ -89,7 +102,7 @@ describe('ProductDetailComponent', () => {
     store.selectSize('M');
     order();
     expect(openStockOrder).not.toHaveBeenCalled();
-    expect(text()).toContain('Prenda agotada');
+    expect(text()).toContain('Se agotó en todas las tallas');
     expect(text()).not.toContain('Pedir por WhatsApp');
   });
   it('should treat a product without any size in stock as sold out', () => {
@@ -116,5 +129,35 @@ describe('ProductDetailComponent', () => {
     store.selectSize('M');
     expect(bar()).toContain('Pedir por WhatsApp');
     expect(bar()).toContain('Talla M');
+  });
+  it('should ask only for the sizes that are sold out', () => {
+    const sizes = ['S', 'L', 'XL'].map((label, id) => ({ id, label, inStock: label === 'S' }));
+    getProductBySlug.mockReturnValue(of(detail({ sizes })));
+    const { root, text } = create();
+    expect(text()).toContain('Las tallas L y XL están agotadas');
+    root.querySelector<HTMLButtonElement>('app-size-picker .link')!.click();
+    expect(openGeneralInquiry.mock.calls[0][0]).toContain('en talla L o XL');
+  });
+  it('should not announce the offer of a sold-out product', () => {
+    const offer = { price: 1200, originalPrice: 1500, offerEndsOn: '2027-01-06' };
+    getProductBySlug.mockReturnValueOnce(of(detail(offer)));
+    expect(create().text()).toContain('Oferta hasta el 6 de enero');
+    getProductBySlug.mockReturnValueOnce(of(detail({ ...offer, isAvailable: false })));
+    expect(create().text()).not.toContain('Oferta');
+  });
+  it('should not call similar what is only featured', () => {
+    // La propia prenda vuelve en la lista de su categoría: no cuenta
+    getProducts.mockReturnValue(of(pageOf([listItem()])));
+    const { fixture, root } = create();
+    fixture.detectChanges();
+    const section = root.querySelector('hs-product-section')!.textContent;
+    expect(section).toContain('Disponible hoy en la tienda');
+    expect(section).toContain('Bolso');
+  });
+  it('should keep the page when the related products fail', () => {
+    getProducts.mockReturnValue(throwError(() => apiError(500)));
+    const { root, text } = create();
+    expect(text()).toContain('Vestido Midi');
+    expect(root.querySelector('hs-product-section')).toBeNull();
   });
 });

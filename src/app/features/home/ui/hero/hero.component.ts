@@ -1,6 +1,7 @@
 import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SheinLinkBoxComponent } from '../../../../shared/ui';
 
 const HERO_FULL_WIDTH = 825;
 
@@ -11,15 +12,15 @@ const heroLoader = ({ src, width }: ImageLoaderConfig) =>
 /** Portada del inicio. */
 @Component({
   selector: 'app-hero',
-  imports: [RouterLink, NgOptimizedImage],
+  imports: [RouterLink, NgOptimizedImage, SheinLinkBoxComponent],
   providers: [{ provide: IMAGE_LOADER, useValue: heroLoader }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })
 export class HeroComponent {
-  readonly depositPercentage = input.required<number>();
   /** Plazo de entrega de Shein, ej. "15 a 20 días" */
   readonly deliveryDays = input.required<string>();
-  readonly order = output<void>();
+  /** Link de Shein pegado en el recuadro */
+  readonly sheinStarted = output<string>();
 }

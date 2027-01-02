@@ -3,6 +3,7 @@ import { MessageService } from 'primeng/api';
 import { NEVER } from 'rxjs';
 import { stubBrowserApis } from '../../../../../testing/fixtures';
 import { ApiClient } from '../../../../core/api';
+import { SheinEntryService } from '../../../../core/shein';
 import { WhatsappService } from '../../../../core/whatsapp';
 import { DRAFT_KEY, MAX_QUANTITY } from './data/shein-draft';
 import { SheinOrderStore } from './data/shein-order.store';
@@ -56,6 +57,18 @@ describe('SheinOrdersComponent', () => {
     expect(create().store.items()).toHaveLength(2);
   });
 
+  it.each([
+    ['a repeated link', A, 1, ''],
+    ['no link at all', 'vestido rojo', 1, 'vestido rojo'],
+    ['nothing', '', 1, ''],
+  ])('should keep the saved list when another page sends %s', (_, text, count, entry) => {
+    create().store.addLinks([A]);
+    TestBed.tick();
+    vi.spyOn(TestBed.inject(SheinEntryService), 'received').mockReturnValue(text);
+    const { store } = create();
+    expect(store.items()).toHaveLength(count);
+    expect(store.entry()).toBe(entry);
+  });
   it('should not send an empty order', () => {
     const { page, store } = create();
     page.send();

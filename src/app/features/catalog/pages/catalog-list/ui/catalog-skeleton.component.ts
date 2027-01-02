@@ -7,21 +7,18 @@ import { Skeleton } from 'primeng/skeleton';
   imports: [Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p-skeleton width="100%" height="320px" borderRadius="1rem" />
+    <p-skeleton width="100%" height="auto" borderRadius="0.875rem" styleClass="photo" />
     <div class="body">
-      <p-skeleton width="35%" height="0.875rem" />
       <p-skeleton width="85%" height="1.25rem" />
-      <p-skeleton width="50%" height="1.5rem" />
-      <p-skeleton width="100%" height="2.5rem" borderRadius="0.75rem" />
+      <p-skeleton width="50%" height="1.25rem" />
     </div>
   `,
   styles: `
     :host {
       display: block;
-      padding: 0.75rem;
-      border: 1px solid var(--hs-border);
-      border-radius: 1.25rem;
-      background: var(--hs-surface);
+    }
+    :host ::ng-deep .photo {
+      aspect-ratio: 3 / 4;
     }
     .body {
       display: flex;

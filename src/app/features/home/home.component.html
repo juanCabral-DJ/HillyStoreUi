@@ -3,62 +3,50 @@
   se descarga solo cuando el visitante llega a ellas (hydrate on viewport).
   Los id viven aquí para que las anclas del menú existan siempre.
 -->
-<div class="hs-home">
-  <app-hero
+<app-hero [deliveryDays]="settings.sheinDaysRange()" (sheinStarted)="sheinEntry.start($event)" />
+
+<div id="categorias" pAnimateOnScroll enterClass="hs-enter-fade-up" [threshold]="0.1" [once]="true">
+  @defer (on immediate; hydrate on viewport) {
+    <app-categories [state]="categories.state()" (retry)="categories.reload()" />
+  } @placeholder {
+    <div class="hs-section-placeholder"></div>
+  }
+</div>
+
+<div id="en-stock" pAnimateOnScroll enterClass="hs-enter-fade-up" [threshold]="0.1" [once]="true">
+  @defer (on immediate; hydrate on viewport) {
+    <app-featured-products [state]="featured.state()" (retry)="featured.reload()" />
+  } @placeholder {
+    <div class="hs-section-placeholder"></div>
+  }
+</div>
+
+<div id="como-pedir">
+  <app-shein-steps
     [depositPercentage]="settings.depositPercentage()"
     [deliveryDays]="settings.sheinDaysRange()"
-    (order)="whatsapp.openGeneralInquiry(inquiries.order)"
   />
+</div>
 
-  <div id="en-stock">
-    @defer (on immediate; hydrate on viewport) {
-      <app-stock-carousel
-        [state]="featured.state()"
-        (retry)="featured.reload()"
-        (order)="whatsapp.orderFromCard($event)"
-      />
-    } @placeholder {
-      <div class="hs-section-placeholder"></div>
-    }
-  </div>
-
-  <div id="categorias">
-    @defer (on immediate; hydrate on viewport) {
-      <app-categories [state]="categories.state()" (retry)="categories.reload()" />
-    } @placeholder {
-      <div class="hs-section-placeholder"></div>
-    }
-  </div>
-
-  <div id="como-pedir">
-    <app-shein-steps
-      [depositPercentage]="settings.depositPercentage()"
-      [deliveryDays]="settings.sheinDaysRange()"
-      (paymentAsked)="whatsapp.openGeneralInquiry(inquiries.payment)"
+<div class="hs-container hs-section hs-visit">
+  <div id="visitanos" pAnimateOnScroll enterClass="hs-enter-scale" [threshold]="0.1" [once]="true">
+    <app-store-location
+      [address]="settings.settings().address"
+      [hours]="settings.hoursRange()"
+      [status]="settings.storeStatus()"
+      (questionAsked)="whatsapp.openGeneralInquiry(question)"
     />
   </div>
 
-  <div id="preguntas-frecuentes">
+  <div
+    id="preguntas-frecuentes"
+    pAnimateOnScroll
+    enterClass="hs-enter-fade-up"
+    [threshold]="0.1"
+    [once]="true"
+  >
     @defer (on immediate; hydrate on viewport) {
-      <app-faq-accordion
-        [state]="faqs.state()"
-        [tokens]="faqTokens()"
-        (retry)="faqs.reload()"
-        (questionAsked)="whatsapp.openGeneralInquiry(inquiries.question)"
-      />
-    } @placeholder {
-      <div class="hs-section-placeholder"></div>
-    }
-  </div>
-
-  <div id="visitanos">
-    @defer (on immediate; hydrate on viewport({ rootMargin: '800px' })) {
-      <app-store-location
-        [settings]="settings.settings()"
-        [hours]="settings.hoursRange()"
-        [status]="settings.storeStatus()"
-        (locationAsked)="whatsapp.openGeneralInquiry(inquiries.location)"
-      />
+      <app-faq-accordion [state]="faqs.state()" [tokens]="faqTokens()" (retry)="faqs.reload()" />
     } @placeholder {
       <div class="hs-section-placeholder"></div>
     }

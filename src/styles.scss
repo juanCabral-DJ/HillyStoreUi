@@ -25,8 +25,8 @@
   --hs-page: #faf7f7; // fondo de las franjas y del panel
   --hs-surface: #ffffff;
   --hs-surface-muted: #f4f1f1;
-  --hs-pale: #fff0f0; // rosa muy suave
-  --hs-deep: #0b0b0c; // pie de la tienda
+  --hs-pale: #fff0f0; // rosa muy suave; también el pie de la tienda
+  --hs-deep: #0b0b0c; // franjas oscuras en los dos temas
   --hs-on-deep: #f3dfe0;
   --hs-border: #e9dede;
   --hs-border-strong: #928587;
@@ -183,17 +183,55 @@ a {
   }
 }
 
-/* Etiquetas sobre fotos: fondo claro fijo para leerse sobre cualquier imagen */
+/* Etiqueta sobre una foto: "Oferta" o "Agotada" */
 .hs-tag {
-  padding: 0.25rem 0.6rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.94);
-  color: #0b0b0c;
+  line-height: 1.1;
+  background: #0b0b0c;
+  color: #ffffff;
+}
 
-  &--stock {
-    color: #166534;
+/* Título de sección de la tienda y su enlace */
+.hs-section-title {
+  margin: 0;
+  font-family: var(--hs-font-display);
+  font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--hs-text);
+}
+
+.hs-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--hs-text);
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Separación entre secciones de la tienda */
+.hs-section {
+  padding-block: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+/* Cuadrícula de prendas: dos por fila en el teléfono */
+.hs-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0.75rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 2rem 1.25rem;
   }
 }
 
@@ -320,7 +358,7 @@ img {
   }
 }
 
-/* Accesibilidad: respeta prefers-reduced-motion (Fase 4 del plan) */
+/* Accesibilidad: respeta prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

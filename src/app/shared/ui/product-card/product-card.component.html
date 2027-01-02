@@ -1,5 +1,5 @@
 <article class="card">
-  <a [routerLink]="link()" class="media" tabindex="-1" aria-hidden="true">
+  <div class="media">
     <img
       [src]="imageUrl()"
       alt=""
@@ -9,47 +9,17 @@
       decoding="async"
       hsImgFallback
     />
-    <span class="badges">
-      <span class="hs-tag" [class.hs-tag--stock]="product().isAvailable">
-        {{ product().isAvailable ? 'En stock' : 'Agotada' }}
-      </span>
-      <span class="hs-tag audience">{{ product().audience }}</span>
-    </span>
-  </a>
-
-  <div class="body">
-    <span class="category">{{ product().categoryName }}</span>
-    <h3 class="title">
-      <a [routerLink]="link()">{{ product().name }}</a>
-    </h3>
-
-    @if (!compact() && product().availableSizes.length > 0) {
-      <p class="sizes">Tallas: {{ product().availableSizes.join(' · ') }}</p>
+    @if (tag(); as tag) {
+      <span class="hs-tag">{{ tag }}</span>
     }
-
-    <div class="footer">
-      <span class="price"><small>RD$</small> {{ product().price | number: '1.0-0' }}</span>
-
-      @if (!compact() && product().isAvailable) {
-        @if (mustChooseSize()) {
-          <a
-            [routerLink]="link()"
-            class="hs-wa-btn"
-            [attr.aria-label]="'Elegir talla de ' + product().name"
-          >
-            Elegir talla
-          </a>
-        } @else {
-          <button
-            type="button"
-            class="hs-wa-btn"
-            (click)="order.emit(product())"
-            [attr.aria-label]="'Pedir ' + product().name + ' por WhatsApp'"
-          >
-            <i class="pi pi-whatsapp" aria-hidden="true"></i> Pedir
-          </button>
-        }
-      }
-    </div>
   </div>
+
+  <h3 class="title">
+    <!-- El enlace cubre la tarjeta entera: un solo destino para el dedo y el teclado -->
+    <a [routerLink]="['/catalogo', product().slug]">{{ product().name }}</a>
+  </h3>
+  <hs-price [price]="product().price" [originalPrice]="product().originalPrice" />
+  @if (sizes(); as sizes) {
+    <p class="sizes">{{ sizes }}</p>
+  }
 </article>

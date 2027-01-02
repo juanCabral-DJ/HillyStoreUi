@@ -1,5 +1,7 @@
 import { Component, ElementRef, OnInit, computed, inject, viewChild } from '@angular/core';
-import { Router, RouterOutlet, isActive } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterOutlet, isActive } from '@angular/router';
+import { map } from 'rxjs';
 import { ApiClient, SettingsService, ThemeService, WhatsappService } from '../../core';
 import { createLoadable } from '../../shared/utils';
 import { PublicFooterComponent } from './ui/public-footer/public-footer.component';
@@ -26,7 +28,12 @@ export class PublicShellComponent implements OnInit {
     const state = this.categoriesRequest.state();
     return state.status === 'ready' ? state.data : [];
   });
-  protected readonly inCatalog = isActive('/catalogo', this.router, {
+  /** Los parámetros de la URL son los mismos para todas las rutas */
+  protected readonly searchText = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('buscar')?.trim() ?? '')),
+    { initialValue: '' },
+  );
+  private readonly inCatalog = isActive('/catalogo', this.router, {
     paths: 'exact',
     queryParams: 'ignored',
     fragment: 'ignored',
@@ -39,7 +46,11 @@ export class PublicShellComponent implements OnInit {
   }
 
   protected search(text: string): void {
-    void this.router.navigate(['/catalogo'], { queryParams: { buscar: text } });
+    void this.router.navigate(['/catalogo'], {
+      queryParams: { buscar: text || null, pagina: null },
+      // Dentro del catálogo se busca sin perder los filtros elegidos
+      queryParamsHandling: this.inCatalog() ? 'merge' : 'replace',
+    });
   }
 
   /** Con <base href="/"> un ancla normal navegaría al inicio */

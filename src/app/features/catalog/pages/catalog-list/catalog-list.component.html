@@ -1,86 +1,112 @@
-<div class="hs-catalog-page">
-  <!-- Encabezado de la página -->
-  <header class="hs-catalog-hero">
-    <div class="hs-container">
-      <div class="hs-catalog-hero__inner">
-        <h1 class="hs-catalog-hero__title">Catálogo en Stock</h1>
-        <p class="hs-catalog-hero__subtitle">
-          Pruébatelas en la tienda o pídelas con envío local en Baní.
-        </p>
-      </div>
-    </div>
+<div class="hs-container hs-catalog">
+  <header class="hs-catalog__header">
+    <h1>{{ heading() }}</h1>
+    <p role="status">
+      @if (store.isEmpty()) {
+        {{ empty().hint }}
+      } @else if (store.page()) {
+        {{ count() }}
+      } @else if (store.results.state().status === 'loading') {
+        Buscando prendas...
+      }
+    </p>
   </header>
 
-  <div class="hs-container hs-catalog-main">
-    <section class="hs-filters" aria-label="Buscar y filtrar prendas">
-      <app-catalog-search [value]="store.filters().search" (searched)="store.search($event)" />
-      <app-catalog-filter-selects
-        [selects]="store.selects()"
-        (changed)="store.selectFilter($event.param, $event.value)"
-      />
-    </section>
-
-    <div class="hs-results-bar">
-      <span role="status">
-        @if (store.page(); as page) {
-          {{ page.totalCount }} {{ page.totalCount === 1 ? 'prenda' : 'prendas' }}
-        } @else if (store.results.state().status === 'loading') {
-          Buscando...
-        }
-      </span>
-      @if (store.hasFilters()) {
-        <button type="button" class="hs-clear-all-btn" (click)="store.clearFilters()">
-          Limpiar filtros
-        </button>
-      }
-    </div>
-
-    @if (store.page(); as page) {
-      @if (page.items.length === 0) {
-        <hs-empty-state heading="No encontramos prendas disponibles" [level]="2">
-          No hay artículos que coincidan con los filtros seleccionados. Prueba con otra categoría o
-          talla.
-          <button actions type="button" class="hs-pill-btn" (click)="store.clearFilters()">
-            Ver todo el catálogo en stock
-          </button>
-        </hs-empty-state>
-      } @else {
-        <h2 class="sr-only">Prendas disponibles</h2>
-        <div class="hs-catalog-grid">
-          @for (product of page.items; track product.id) {
-            <hs-product-card
-              [product]="product"
-              [eager]="$index < eagerCards"
-              (order)="whatsapp.orderFromCard($event)"
-            />
-          }
-        </div>
-
-        @if (page.totalPages > 1) {
-          <app-catalog-pagination
-            [page]="store.filters().page"
-            [totalPages]="page.totalPages"
-            (pageChange)="store.goToPage($event)"
-          />
-        }
-      }
-    } @else if (store.results.state().status === 'error') {
-      <hs-load-error
-        message="No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo."
-        (retry)="store.results.reload()"
-      />
-    } @else {
-      <div class="hs-catalog-grid" aria-hidden="true">
-        @for (item of skeletons; track item) {
-          <app-catalog-skeleton />
-        }
-      </div>
+  <div class="hs-catalog__layout" [class.hs-catalog__layout--empty]="store.isEmpty()">
+    @if (!store.isEmpty()) {
+      <aside class="hs-catalog__filters" aria-label="Filtros">
+        <app-filter-panel
+          name="lado"
+          [groups]="store.groups()"
+          [onOffer]="store.filters().onOffer"
+          (changed)="store.setFilter($event.param, $event.value)"
+        />
+      </aside>
     }
 
-    <!-- Pedidos de Shein si no encontró lo que buscaba -->
-    <app-shein-notice
-      [depositPercentage]="settings.depositPercentage()"
-      [deliveryDays]="settings.sheinDaysRange()"
-    />
+    <div class="hs-catalog__results">
+      <div class="hs-catalog__bar">
+        <button
+          type="button"
+          class="hs-filter-btn"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="filtersOpen()"
+          (click)="filtersOpen.set(true)"
+        >
+          <i class="pi pi-sliders-h" aria-hidden="true"></i> Filtrar
+        </button>
+        <app-active-filters
+          [filters]="store.active()"
+          (removed)="store.setFilter($event, null)"
+          (cleared)="store.clearFilters()"
+        />
+      </div>
+
+      @if (store.page(); as page) {
+        @if (store.isEmpty()) {
+          <hs-shein-link-box heading="¿Lo viste en Shein?" (started)="sheinEntry.start($event)" />
+          @if (store.suggestions().length > 0) {
+            <hs-product-section
+              class="hs-section"
+              heading="Disponible hoy en la tienda"
+              [products]="store.suggestions()"
+            />
+          }
+        } @else {
+          <h2 class="sr-only">Prendas disponibles</h2>
+          <div class="hs-product-grid">
+            @for (product of page.items; track product.id) {
+              <hs-product-card [product]="product" [eager]="$index < eagerCards" />
+            }
+          </div>
+
+          @if (page.totalPages > 1) {
+            <app-catalog-pagination
+              [page]="store.filters().page"
+              [totalPages]="page.totalPages"
+              (pageChange)="store.goToPage($event)"
+            />
+          }
+        }
+      } @else if (store.results.state().status === 'error') {
+        <hs-load-error
+          message="No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo."
+          (retry)="store.results.reload()"
+        />
+      } @else {
+        <div class="hs-product-grid" aria-hidden="true">
+          @for (item of skeletons; track item) {
+            <app-catalog-skeleton />
+          }
+        </div>
+      }
+
+      @if (!store.isEmpty()) {
+        <app-shein-notice
+          [depositPercentage]="settings.depositPercentage()"
+          [deliveryDays]="settings.sheinDaysRange()"
+        />
+      }
+    </div>
   </div>
 </div>
+
+<!-- Filtros del teléfono -->
+<p-drawer
+  [(visible)]="filtersOpen"
+  position="bottom"
+  header="Filtrar"
+  styleClass="h-auto! max-h-[85dvh]! border-none!"
+>
+  <app-filter-panel
+    name="telefono"
+    [groups]="store.groups()"
+    [onOffer]="store.filters().onOffer"
+    (changed)="store.setFilter($event.param, $event.value)"
+  />
+  <ng-template #footer>
+    <button type="button" class="hs-pill-btn hs-filter-done" (click)="filtersOpen.set(false)">
+      {{ store.page() ? 'Ver ' + store.page()!.totalCount + ' prendas' : 'Ver prendas' }}
+    </button>
+  </ng-template>
+</p-drawer>

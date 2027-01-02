@@ -1,15 +1,12 @@
 .hs-footer {
   margin-top: 4rem;
   padding-block: 2.5rem 5.5rem; // deja sitio al botón de WhatsApp en el teléfono
-  background: var(--hs-deep);
-  color: var(--hs-on-deep);
+  border-top: 1px solid var(--hs-border);
+  background: var(--hs-pale);
+  color: var(--hs-text-soft);
 
   @media (min-width: 768px) {
     padding-bottom: 2.5rem;
-  }
-
-  a:focus-visible {
-    outline-color: var(--hs-pink);
   }
 
   &__grid {
@@ -24,7 +21,7 @@
 
   &__brand {
     display: inline-flex;
-    color: #ffffff;
+    color: var(--hs-text);
 
     hs-logo {
       width: 10.6rem;
@@ -51,6 +48,7 @@
       align-items: center;
       min-height: 2.75rem;
       font-weight: 500;
+      color: var(--hs-text);
 
       &:hover {
         text-decoration: underline;
@@ -71,6 +69,7 @@
     align-items: center;
     min-height: 2.75rem;
     font-weight: 600;
+    color: var(--hs-text);
     text-decoration: underline;
     text-underline-offset: 4px;
   }

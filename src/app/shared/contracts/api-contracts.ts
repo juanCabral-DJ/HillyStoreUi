@@ -67,23 +67,6 @@ export interface UpsertCategoryRequest {
   imageUrl?: string;
 }
 
-/** Tarjeta visual de categoría para la portada o navegadores de colección */
-export interface HomeCategoryCard {
-  id: string | number;
-  title: string;
-  slug: string;
-  routeQuery: Record<string, string>;
-  imageUrl: string;
-}
-
-/** Ítem informativo de entregas, pagos y garantías */
-export interface DeliveryPaymentFeature {
-  id: string;
-  icon: string;
-  title: string;
-  description: string;
-}
-
 // ==========================================================
 // PRENDAS / PRODUCTOS
 // ==========================================================
@@ -116,6 +99,10 @@ export interface ProductListItemDto {
   usesSizes: boolean;
   primaryImageUrl: string | null;
   availableSizes: string[];
+  /** Precio normal, para mostrarlo tachado; null si no hay oferta vigente */
+  originalPrice?: number | null;
+  /** Último día de la oferta (AAAA-MM-DD); null si no tiene fecha de fin */
+  offerEndsOn?: string | null;
 }
 
 /** Detalle completo de una prenda (público) */
@@ -136,6 +123,10 @@ export interface ProductDetailDto {
   images: ProductImageDto[];
   createdAt: string;
   updatedAt: string;
+  /** Precio normal, para mostrarlo tachado; null si no hay oferta vigente */
+  originalPrice?: number | null;
+  /** Último día de la oferta (AAAA-MM-DD); null si no tiene fecha de fin */
+  offerEndsOn?: string | null;
 }
 
 /** Detalle completo de una prenda para el panel de administración */
@@ -150,6 +141,8 @@ export interface ProductFilterParams {
   search?: string;
   isAvailable?: boolean;
   isFeatured?: boolean;
+  /** Solo las que tienen una oferta vigente */
+  onOffer?: boolean;
   page?: number;
   pageSize?: number;
 }

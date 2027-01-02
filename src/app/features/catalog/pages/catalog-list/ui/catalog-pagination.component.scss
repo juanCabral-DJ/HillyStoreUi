@@ -12,9 +12,9 @@
   gap: 0.35rem;
   min-height: 2.75rem;
   padding: 0.45rem 1rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   background: var(--hs-surface);
-  border: 1px solid var(--hs-border);
+  border: 1.5px solid var(--hs-border-strong);
   color: var(--hs-text);
   font-size: 0.875rem;
   font-weight: 600;

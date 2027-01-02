@@ -3,7 +3,7 @@
   <app-public-header
     [isDark]="theme.isDark()"
     [categories]="categories()"
-    [showSearch]="!inCatalog()"
+    [searchText]="searchText()"
     (themeToggled)="theme.toggle()"
     (searched)="search($event)"
   />

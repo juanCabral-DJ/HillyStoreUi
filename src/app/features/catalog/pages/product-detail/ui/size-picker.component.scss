@@ -1,72 +1,73 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
-}
-
-.hs-sizes-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.875rem;
+  gap: 0.6rem;
   color: var(--hs-text);
 }
 
-.hs-selected-size-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--p-primary-color);
-}
-
-.hs-sizes-selector {
+.sizes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
+  gap: 0.6rem;
 
-.hs-size-pill {
-  min-width: 3rem;
-  min-height: 2.75rem;
-  padding: 0.55rem 1rem;
-  border-radius: 9999px;
-  border: 1.5px solid var(--hs-border);
-  background: var(--hs-surface-muted);
-  color: var(--hs-text);
-  font-size: 0.875rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s;
+  button {
+    min-width: 4rem;
+    min-height: 3rem;
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--hs-border-strong);
+    border-radius: var(--hs-radius);
+    background: var(--hs-surface);
+    color: var(--hs-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
 
-  &:hover:not(:disabled) {
-    border-color: var(--p-primary-color);
-  }
+    &:hover:not(:disabled) {
+      border-color: var(--hs-text);
+    }
 
-  &--selected {
-    background: var(--p-primary-color);
-    border-color: var(--p-primary-color);
-    color: var(--p-primary-contrast-color);
-  }
+    &[aria-pressed='true'] {
+      border-color: var(--hs-text);
+      background: var(--hs-pink);
+      color: var(--hs-on-pink);
+    }
 
-  &--disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    text-decoration: line-through;
-  }
-
-  &__soldout {
-    font-size: 0.875rem;
-    font-weight: 500;
-    margin-left: 0.25rem;
+    &:disabled {
+      border-color: var(--hs-border);
+      background: var(--hs-surface-muted);
+      color: var(--hs-text-muted);
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
   }
 }
 
-.hs-size-error {
+.error,
+.note {
+  margin: 0;
+}
+
+.error {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0;
-  font-size: 0.875rem;
   font-weight: 600;
   color: var(--hs-danger);
+}
+
+.note {
+  color: var(--hs-text-muted);
+}
+
+.link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--hs-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }

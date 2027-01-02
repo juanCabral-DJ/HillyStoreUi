@@ -1,6 +1,6 @@
 import { Injectable, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { SheinFormItem } from '../../../../../shared/contracts';
-import { clampQuantity, parseEntry } from './shein-draft';
+import { clampQuantity, findLinks, parseEntry } from './shein-draft';
 import { SheinDraftStorage } from './shein-draft.storage';
 
 /** Prenda de la lista que hay que poner a la vista */
@@ -33,6 +33,8 @@ export class SheinOrderStore {
   readonly undoItems = signal<SheinFormItem[] | null>(null);
   readonly reveal = signal<RevealTarget | null>(null);
   private readonly draftRestored = signal(false);
+  /** Link pegado en otra página: se agrega cuando ya está el borrador */
+  private initialEntry = '';
 
   readonly units = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   /** Las tallas que faltan se marcan solo después de intentar enviar */
@@ -56,6 +58,11 @@ export class SheinOrderStore {
       };
       if (this.draftRestored()) this.storage.write(draft);
     });
+  }
+
+  /** Lo que se pegó en otra página. Si no trae ningún link queda escrito en el campo. */
+  startWith(text: string): void {
+    this.initialEntry = text;
   }
 
   /** Agrega lo escrito a mano */
@@ -145,6 +152,10 @@ export class SheinOrderStore {
       this.extrasOpen.set(Boolean(draft.customerName || draft.generalNotes));
     }
     this.draftRestored.set(true);
+
+    const links = findLinks(this.initialEntry);
+    if (links.length > 0) this.addLinks(links);
+    else this.entry.set(this.initialEntry);
   }
 
   private append(links: string[]): void {

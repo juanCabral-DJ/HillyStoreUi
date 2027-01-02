@@ -1,11 +1,13 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { map } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { ApiClient } from '../../../../../core/api';
-import { createLoadable } from '../../../../../shared/utils';
+import { createLoadable, fitsAudience } from '../../../../../shared/utils';
 import { parseFilters, toApiParams } from './catalog-filters';
-import { FilterParam, buildFilterSelects } from './filter-selects';
+import { FilterParam, activeFilters, buildFilterGroups } from './filter-groups';
+
+const MAX_SUGGESTIONS = 4;
 
 /** Estado del catálogo. La URL es la única fuente de verdad de los filtros. */
 @Injectable()
@@ -16,10 +18,6 @@ export class CatalogStore {
 
   private readonly filters$ = this.route.queryParamMap.pipe(map(parseFilters));
   readonly filters = toSignal(this.filters$, { requireSync: true });
-  readonly hasFilters = computed(() => {
-    const f = this.filters();
-    return Boolean(f.audience || f.category || f.size || f.search);
-  });
 
   readonly results = createLoadable(
     (filters) => this.api.getProducts(toApiParams(filters)),
@@ -30,6 +28,18 @@ export class CatalogStore {
     return state.status === 'ready' ? state.data : null;
   });
 
+  readonly isEmpty = computed(() => this.page()?.items.length === 0);
+
+  /** Solo se piden si no hay resultados */
+  private readonly featured = createLoadable(
+    () => this.api.getFeaturedProducts(),
+    toObservable(this.isEmpty).pipe(filter(Boolean)),
+  );
+  readonly suggestions = computed(() => {
+    const state = this.featured.state();
+    return state.status === 'ready' ? state.data.slice(0, MAX_SUGGESTIONS) : [];
+  });
+
   private readonly categoriesLoad = createLoadable(() => this.api.getCategories());
   private readonly categories = computed(() => {
     const state = this.categoriesLoad.state();
@@ -38,14 +48,14 @@ export class CatalogStore {
   readonly categoryName = computed(
     () => this.categories().find((c) => c.slug === this.filters().category)?.name,
   );
-  readonly selects = computed(() => buildFilterSelects(this.filters(), this.categories()));
+  readonly groups = computed(() => buildFilterGroups(this.filters(), this.categories()));
+  readonly active = computed(() => activeFilters(this.filters(), this.categoryName()));
 
-  search(text: string): void {
-    this.setFilter({ buscar: text || null });
-  }
-
-  selectFilter(param: FilterParam, value: string): void {
-    this.setFilter({ [param]: value || null });
+  /** `null` quita el filtro */
+  setFilter(param: FilterParam, value: string | null): void {
+    const params: Params = { [param]: value };
+    if (param === 'publico' && !this.categoryFits(value)) params['categoria'] = null;
+    this.applyParams(params);
   }
 
   clearFilters(): void {
@@ -61,8 +71,16 @@ export class CatalogStore {
     });
   }
 
+  /** Vestidos, por ejemplo, no existe en Hombres: dejarla puesta daría una lista vacía */
+  private categoryFits(audience: string | null): boolean {
+    const category = this.categories().find((c) => c.slug === this.filters().category);
+    return !category || (audience !== 'Mujeres' && audience !== 'Hombres')
+      ? true
+      : fitsAudience(category, audience);
+  }
+
   /** Cambia filtros volviendo a la página 1 y sin mover el scroll */
-  private setFilter(params: Params): void {
+  private applyParams(params: Params): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { ...params, pagina: null },

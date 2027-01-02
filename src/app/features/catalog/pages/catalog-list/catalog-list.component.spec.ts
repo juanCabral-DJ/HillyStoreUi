@@ -8,6 +8,17 @@ import { CatalogListComponent } from './catalog-list.component';
 
 describe('CatalogListComponent', () => {
   const getProducts = vi.fn();
+  const getFeaturedProducts = vi.fn();
+  const category = (slug: string, audience: string | null, usesSizes = true) => ({
+    id: slug.length,
+    name: slug,
+    slug,
+    audience,
+    usesSizes,
+    sortOrder: 1,
+    isActive: true,
+  });
+  let categories: unknown[];
   const params = new BehaviorSubject(convertToParamMap({}));
 
   function create() {
@@ -20,6 +31,8 @@ describe('CatalogListComponent', () => {
   beforeEach(() => {
     stubBrowserApis();
     getProducts.mockReset().mockReturnValue(of(pageOf([listItem()])));
+    getFeaturedProducts.mockReset().mockReturnValue(of([listItem({ name: 'Blusa' })]));
+    categories = [];
     params.next(convertToParamMap({}));
     TestBed.configureTestingModule({
       providers: [
@@ -28,7 +41,12 @@ describe('CatalogListComponent', () => {
         { provide: ActivatedRoute, useValue: { queryParamMap: params } },
         {
           provide: ApiClient,
-          useValue: { getProducts, getCategories: () => of([]), getSettings: () => NEVER },
+          useValue: {
+            getProducts,
+            getFeaturedProducts,
+            getCategories: () => of(categories),
+            getSettings: () => NEVER,
+          },
         },
       ],
     });
@@ -39,9 +57,14 @@ describe('CatalogListComponent', () => {
     expect(create().text()).toContain('Vestido Midi');
   });
   it('should send the URL filters to the API', () => {
-    params.next(convertToParamMap({ publico: 'Mujeres', talla: 'M', pagina: '2' }));
+    params.next(convertToParamMap({ publico: 'Mujeres', talla: 'M', ofertas: '1', pagina: '2' }));
     create();
-    expect(getProducts.mock.calls[0][0]).toMatchObject({ audience: 'Mujeres', size: 'M', page: 2 });
+    expect(getProducts.mock.calls[0][0]).toMatchObject({
+      audience: 'Mujeres',
+      size: 'M',
+      onOffer: true,
+      page: 2,
+    });
   });
 
   it('should ignore a slow answer from a previous filter', () => {
@@ -59,55 +82,62 @@ describe('CatalogListComponent', () => {
     getProducts.mockReturnValueOnce(throwError(() => apiError(500)));
     const { fixture, root, text } = create();
     expect(text()).toContain('No pudimos cargar el catálogo');
-    expect(text()).not.toContain('No encontramos prendas');
+    expect(text()).not.toContain('No encontramos');
     root.querySelector<HTMLButtonElement>('hs-load-error button')!.click();
     fixture.detectChanges();
     expect(text()).toContain('Vestido Midi');
   });
-  it('should show the empty state when nothing matches', () => {
+  it('should suggest products only when nothing matches', () => {
+    expect(create().text()).not.toContain('Blusa');
+    expect(getFeaturedProducts).not.toHaveBeenCalled();
+
     getProducts.mockReturnValue(of(pageOf([])));
-    expect(create().text()).toContain('No encontramos prendas');
+    params.next(convertToParamMap({ buscar: 'vestido rojo' }));
+    const { fixture, text } = create();
+    fixture.detectChanges();
+    expect(text()).toContain('No encontramos “vestido rojo”');
+    expect(text()).toContain('Blusa');
+  });
+  it('should keep the empty page useful when the suggestions fail', () => {
+    getProducts.mockReturnValue(of(pageOf([])));
+    getFeaturedProducts.mockReturnValue(throwError(() => apiError(500)));
+    const { root } = create();
+    expect(root.querySelector('hs-shein-link-box')).not.toBeNull();
+    expect(root.querySelector('hs-product-section')).toBeNull();
   });
   it.each(['0', '-3', 'abc', '1.5'])('should use page 1 for pagina=%s', (pagina) => {
     params.next(convertToParamMap({ pagina, publico: 'Otro' }));
     create();
     expect(getProducts.mock.calls[0][0]).toMatchObject({ page: 1, audience: undefined });
   });
-  it('should search once after typing stops', () => {
-    vi.useFakeTimers();
-    const { root } = create();
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const input = root.querySelector<HTMLInputElement>('input[type=search]')!;
-    for (const value of ['v', 've', 'ves']) {
-      input.value = value;
-      input.dispatchEvent(new Event('input'));
-    }
-    vi.advanceTimersByTime(1000);
-    expect(navigate).toHaveBeenCalledTimes(1);
-    expect(navigate.mock.calls[0][1]?.queryParams).toMatchObject({ buscar: 'ves' });
-  });
-  it('should show the chosen filters and change them from the selects', () => {
+  it('should show the chosen size and remove it when pressed again', () => {
     params.next(convertToParamMap({ publico: 'Mujeres', talla: 'M' }));
     const { root } = create();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const select = root.querySelector<HTMLSelectElement>('select[aria-label="Talla"]')!;
-    expect(select.value).toBe('M');
-    select.value = '';
-    select.dispatchEvent(new Event('change'));
+    const size = root.querySelector<HTMLButtonElement>('.sizes [aria-pressed="true"]')!;
+    expect(size.textContent?.trim()).toBe('M');
+    size.click();
     expect(navigate.mock.calls[0][1]?.queryParams).toEqual({ talla: null, pagina: null });
   });
-  it('should not offer sizes in a category without them', () => {
-    const colonias = { id: 9, name: 'Colonias', slug: 'colonias', sortOrder: 1, isActive: true };
-    TestBed.overrideProvider(ApiClient, {
-      useValue: {
-        getProducts,
-        getCategories: () => of([{ ...colonias, usesSizes: false }]),
-        getSettings: () => NEVER,
-      },
+  it('should drop a category that the new audience does not have', () => {
+    categories = [category('vestidos', 'Mujeres')];
+    params.next(convertToParamMap({ publico: 'Mujeres', categoria: 'vestidos' }));
+    const { root } = create();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const men = [...root.querySelectorAll('label')].find(
+      (l) => l.textContent?.trim() === 'Hombres',
+    );
+    men!.querySelector('input')!.click();
+    expect(navigate.mock.calls[0][1]?.queryParams).toMatchObject({
+      publico: 'Hombres',
+      categoria: null,
     });
+  });
+  it('should not offer sizes in a category without them', () => {
+    categories = [category('colonias', null, false)];
     params.next(convertToParamMap({ categoria: 'colonias' }));
     const { root } = create();
-    expect(root.querySelector('select[aria-label="Talla"]')).toBeNull();
-    expect(root.querySelector('.hs-select--active')!.textContent).toContain('Colonias');
+    expect(root.querySelector('app-filter-panel .sizes')).toBeNull();
+    expect(root.querySelector('h1')!.textContent).toBe('colonias');
   });
 });

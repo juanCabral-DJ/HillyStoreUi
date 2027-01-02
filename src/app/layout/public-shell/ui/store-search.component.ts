@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-/** Buscador de la cabecera. Avisa con el texto al pulsar Intro. */
+/** Buscador de la cabecera. Avisa con el texto al pulsar Intro; vacío quita la búsqueda. */
 @Component({
   selector: 'app-store-search',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -10,6 +10,7 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
       <input
         #field
         type="search"
+        [value]="value()"
         enterkeyhint="search"
         autocomplete="off"
         placeholder="Buscar ropa"
@@ -48,13 +49,14 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
   `,
 })
 export class StoreSearchComponent {
+  /** Búsqueda aplicada en el catálogo */
+  readonly value = input('');
   readonly searched = output<string>();
 
   protected search(event: Event, field: HTMLInputElement): void {
     event.preventDefault();
     const text = field.value.trim();
-    if (!text) return;
-    field.value = '';
+    if (text === this.value()) return;
     field.blur(); // esconde el teclado del teléfono
     this.searched.emit(text);
   }

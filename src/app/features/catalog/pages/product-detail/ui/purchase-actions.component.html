@@ -1,23 +1,20 @@
 @if (canOrder()) {
-  <button type="button" class="hs-btn-order-wa" (click)="order.emit()">
-    <i class="pi pi-whatsapp" aria-hidden="true"></i>
-    <span>Pedir por WhatsApp</span>
+  <button type="button" class="hs-wa-btn main" (click)="order.emit()">
+    <i class="pi pi-whatsapp" aria-hidden="true"></i> Pedir por WhatsApp
   </button>
-
-  <button type="button" class="hs-btn-try-store" (click)="tryInStore.emit()">
-    <i class="pi pi-map-marker" aria-hidden="true"></i>
-    <span>Probar en tienda física en Baní</span>
+  <button type="button" class="hs-pill-btn hs-pill-btn--ghost" (click)="tryInStore.emit()">
+    Probármela en la tienda
   </button>
 } @else {
-  <p class="hs-soldout-note">
-    <strong>Prenda agotada.</strong> Pregúntanos si volverá o encárgala por Shein.
-  </p>
-  <button type="button" class="hs-btn-order-wa" (click)="askRestock.emit()">
-    <i class="pi pi-whatsapp" aria-hidden="true"></i>
-    <span>Preguntar si volverá</span>
+  <div class="soldout">
+    <h2>{{ hasSizes() ? 'Se agotó en todas las tallas' : 'Se agotó' }}</h2>
+    <p>
+      Escríbenos y te decimos si vuelve a entrar. Si tienes el link en Shein, también te la podemos
+      encargar.
+    </p>
+  </div>
+  <button type="button" class="hs-wa-btn main" (click)="askRestock.emit()">
+    <i class="pi pi-whatsapp" aria-hidden="true"></i> Preguntar si vuelve
   </button>
-  <a routerLink="/pedidos-shein" class="hs-btn-try-store">
-    <i class="pi pi-shopping-bag" aria-hidden="true"></i>
-    <span>Pedir algo parecido por Shein</span>
-  </a>
+  <a routerLink="/pedidos-shein" class="hs-pill-btn hs-pill-btn--ghost">Encargar de Shein</a>
 }

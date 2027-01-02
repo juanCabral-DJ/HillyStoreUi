@@ -1,85 +1,33 @@
-<section class="hs-categories-section">
-  <div class="hs-container">
-    <!-- Encabezado de la sección -->
-    <div class="hs-categories-header">
-      <div class="hs-categories-header__lead">
-        <h2 class="hs-categories-header__title">Explora por Categoría</h2>
-        <p class="hs-categories-header__subtitle">
-          Lo que tenemos hoy en Baní, por tipo de prenda.
-        </p>
-      </div>
+@if (state().status === 'loading' || state().status === 'error' || categories().length > 0) {
+  <section class="hs-container hs-section">
+    <h2 class="hs-section-title">Busca por tipo de ropa</h2>
 
-      <div class="hs-categories-header__action">
-        <a routerLink="/catalogo" class="hs-catalog-link">
-          <span>Ver catálogo completo</span>
-          <i class="pi pi-arrow-right" aria-hidden="true"></i>
-        </a>
-      </div>
-    </div>
-
-    <!-- Skeletons durante la carga: 6 en móvil, hasta 8 en desktop -->
     @if (state().status === 'loading') {
-      <div class="hs-categories-grid" aria-hidden="true">
-        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item; let i = $index) {
-          <div class="hs-cat-skeleton" [class.hs-cat-card--desktop-only]="i >= 6">
-            <p-skeleton width="100%" height="8.5rem" borderRadius="1.5rem" />
-          </div>
+      <div class="grid" aria-hidden="true">
+        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+          <p-skeleton width="100%" height="auto" styleClass="round" />
         }
       </div>
     } @else if (state().status === 'error') {
-      <hs-load-error message="No pudimos cargar las categorías." (retry)="retry.emit()" />
-    } @else if (categories().length > 0) {
-      <!-- Grilla de categorías reales desde el backend (máx 6 en móvil, máx 8 en desktop) -->
-      <div class="hs-categories-grid">
-        @for (cat of categories(); track cat.id; let i = $index) {
-          <a
-            [routerLink]="['/catalogo']"
-            [queryParams]="cat.routeQuery"
-            class="hs-cat-card"
-            [class.hs-cat-card--desktop-only]="i >= 6"
-            [attr.aria-label]="'Explorar ' + cat.title"
-          >
-            <!-- Imagen de fondo -->
-            <div class="hs-cat-card__media">
+      <hs-load-error message="No pudimos cargar los tipos de ropa." (retry)="retry.emit()" />
+    } @else {
+      <ul class="grid">
+        @for (category of categories(); track category.slug) {
+          <li>
+            <a routerLink="/catalogo" [queryParams]="{ categoria: category.slug }">
               <img
-                [src]="cat.imageUrl"
+                [src]="category.imageUrl"
                 alt=""
-                class="hs-cat-card__img"
+                width="160"
+                height="160"
                 loading="lazy"
                 hsImgFallback
               />
-              <div class="hs-cat-card__overlay"></div>
-            </div>
-
-            <!-- Contenido inferior -->
-            <div class="hs-cat-card__content">
-              <h3 class="hs-cat-card__title">{{ cat.title }}</h3>
-
-              <span class="hs-cat-card__cta">
-                <span>Explorar</span>
-                <i class="pi pi-arrow-right" aria-hidden="true"></i>
-              </span>
-            </div>
-          </a>
+              {{ category.name }}
+            </a>
+          </li>
         }
-      </div>
-
-      <!-- Enlace al catálogo en móviles -->
-      <div class="hs-categories-footer">
-        <a routerLink="/catalogo" class="hs-catalog-link">
-          <span>Ver catálogo completo</span>
-          <i class="pi pi-arrow-right" aria-hidden="true"></i>
-        </a>
-      </div>
-    } @else {
-      <!-- Estado si no hay categorías registradas aún en el backend -->
-      <div class="hs-empty-categories">
-        <p>Explora todas las prendas disponibles hoy en Baní.</p>
-        <a routerLink="/catalogo" class="hs-catalog-link">
-          <span>Ver catálogo completo</span>
-          <i class="pi pi-arrow-right" aria-hidden="true"></i>
-        </a>
-      </div>
+      </ul>
     }
-  </div>
-</section>
+  </section>
+}

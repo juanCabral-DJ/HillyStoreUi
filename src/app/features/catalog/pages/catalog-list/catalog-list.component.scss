@@ -1,89 +1,98 @@
+// Desde este ancho los filtros van al lado; antes, en una ventana desde abajo
+$desktop: 1024px;
+
 :host {
   display: block;
 }
 
-.hs-catalog-hero {
-  padding: 1.25rem 0 1rem;
-  background: linear-gradient(180deg, var(--hs-page) 0%, transparent 100%);
-  text-align: center;
+.hs-catalog {
+  padding-top: 1rem;
+  padding-bottom: 3.5rem;
 
-  @media (min-width: 768px) {
-    padding: 3rem 0 1.5rem;
+  @media (min-width: $desktop) {
+    padding-top: 2.5rem;
   }
 
-  &__inner {
-    max-width: 44rem;
-    margin: 0 auto;
+  &__header {
+    margin-bottom: 1rem;
+
+    @media (min-width: $desktop) {
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--hs-font-display);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--hs-text);
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      min-height: 1.5em;
+      margin: 0.4rem 0 0;
+      color: var(--hs-text-muted);
+    }
+  }
+
+  &__layout {
+    @media (min-width: $desktop) {
+      display: grid;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      gap: 2.75rem;
+
+      &--empty {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+
+  &__filters {
+    display: none;
+
+    @media (min-width: $desktop) {
+      display: block;
+    }
+  }
+
+  &__bar {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-  }
+    margin-bottom: 1.25rem;
 
-  &__title {
-    font-family: var(--hs-font-display);
-    font-size: clamp(1.65rem, 3.5vw, 2.5rem);
-    font-weight: 800;
-    color: var(--hs-text);
-    margin: 0;
-  }
-
-  &__subtitle {
-    font-size: 0.95rem;
-    color: var(--hs-text-muted);
-    margin: 0;
+    // En escritorio, sin filtros elegidos no queda nada que mostrar
+    @media (min-width: $desktop) {
+      &:has(app-active-filters:empty) {
+        display: none;
+      }
+    }
   }
 }
 
-.hs-catalog-main {
-  padding-bottom: 4rem;
-}
-
-/* Buscador y filtros: una fila en escritorio, dos en el teléfono */
-.hs-filters {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-    gap: 0.75rem;
-  }
-}
-
-.hs-results-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 2.75rem;
-  margin: 0.35rem 0 0.5rem;
-  font-size: 0.875rem;
-  color: var(--hs-text-muted);
-}
-
-.hs-clear-all-btn {
+.hs-filter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  border: none;
-  background: transparent;
-  color: var(--p-primary-color);
-  font-size: 0.875rem;
-  font-weight: 700;
+  gap: 0.5rem;
   min-height: 2.75rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--hs-text);
+  border-radius: var(--hs-radius);
+  background: transparent;
+  color: var(--hs-text);
+  font: inherit;
+  font-weight: 700;
   cursor: pointer;
+
+  @media (min-width: $desktop) {
+    display: none;
+  }
 }
 
-/* Grid & Cards */
-.hs-catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1.25rem;
-  }
+.hs-filter-done {
+  width: 100%;
+  min-height: 3rem;
 }
