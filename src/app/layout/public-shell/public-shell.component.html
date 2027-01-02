@@ -2,8 +2,10 @@
 <div class="hs-public-shell">
   <app-public-header
     [isDark]="theme.isDark()"
-    [depositPercentage]="settings.depositPercentage()"
+    [categories]="categories()"
+    [showSearch]="!inCatalog()"
     (themeToggled)="theme.toggle()"
+    (searched)="search($event)"
   />
   <main #content id="contenido" class="hs-public-shell__main" tabindex="-1">
     <router-outlet />

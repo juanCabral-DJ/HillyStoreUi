@@ -1,8 +1,8 @@
 .hs-admin-layout {
   display: flex;
   min-height: 100vh;
-  background-color: var(--hs-bg-page, var(--hs-surface-muted));
-  color: var(--hs-text-primary, var(--hs-text));
+  background-color: var(--hs-page);
+  color: var(--hs-text);
   position: relative;
 }
 

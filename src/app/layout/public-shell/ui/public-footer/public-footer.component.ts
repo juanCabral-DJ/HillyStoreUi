@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StoreSettingsDto } from '../../../../shared/contracts';
+import { LogoComponent } from '../../../../shared/ui/logo.component';
 
 /** Pie de la tienda: enlaces, ubicación y redes. */
 @Component({
   selector: 'app-public-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, LogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './public-footer.component.html',
   styleUrl: './public-footer.component.scss',

@@ -1,48 +1,63 @@
 <!-- Fondo que cierra el menú en el teléfono -->
 @if (open()) {
-  <div class="hs-admin-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+  <div class="hs-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
 }
 
-<aside
-  class="hs-admin-sidebar"
-  [class.hs-admin-sidebar--open]="open()"
-  aria-label="Navegación de Administración"
->
-  <div class="hs-admin-sidebar__brand">
-    <a routerLink="/admin/productos" class="hs-brand-link">
-      <span class="hs-brand-title">Hilly<span>Store</span></span>
-      <span class="hs-admin-tag">Admin</span>
-    </a>
+<aside class="hs-sidebar" [class.hs-sidebar--open]="open()">
+  <div class="hs-sidebar__brand">
     <button
       type="button"
-      class="hs-sidebar-close-btn"
+      class="hs-sidebar__close"
       (click)="closed.emit()"
-      aria-label="Cerrar barra lateral"
+      aria-label="Cerrar menú"
     >
       <i class="pi pi-times" aria-hidden="true"></i>
     </button>
+    <a routerLink="/admin" aria-label="Hillystore, inicio del panel"><hs-logo /></a>
+    <span class="hs-sidebar__tag">Admin</span>
   </div>
 
-  <!-- Enlaces de navegación -->
-  <nav class="hs-admin-nav">
-    @for (item of items(); track item.routerLink) {
-      <a
-        [routerLink]="item.routerLink"
-        routerLinkActive="hs-admin-nav__link--active"
-        class="hs-admin-nav__link"
-        (click)="closed.emit()"
-      >
-        <i [class]="item.icon" aria-hidden="true"></i>
-        <span>{{ item.label }}</span>
-      </a>
+  <nav aria-label="Panel">
+    @for (group of groups(); track group.label) {
+      <details class="hs-group" [open]="group === currentGroup()">
+        <summary class="hs-row">
+          <i [class]="group.icon" aria-hidden="true"></i>
+          <span>{{ group.label }}</span>
+          <i class="pi pi-chevron-down hs-group__chevron" aria-hidden="true"></i>
+        </summary>
+        <ul>
+          @for (item of group.items; track item.routerLink) {
+            <li>
+              <a
+                [routerLink]="item.routerLink"
+                routerLinkActive="hs-row--active"
+                ariaCurrentWhenActive="page"
+                class="hs-row"
+                (click)="closed.emit()"
+                >{{ item.label }}</a
+              >
+            </li>
+          }
+        </ul>
+      </details>
     }
   </nav>
 
-  <!-- Pie del sidebar -->
-  <div class="hs-admin-sidebar__footer">
-    <a routerLink="/" class="hs-sidebar-public-btn" target="_blank" rel="noopener">
+  <div class="hs-sidebar__footer">
+    <a routerLink="/" target="_blank" rel="noopener" class="hs-row">
       <i class="pi pi-external-link" aria-hidden="true"></i>
-      <span>Ver tienda pública</span>
+      <span>Ver la tienda</span>
     </a>
+    <button type="button" class="hs-row" (click)="themeToggled.emit()">
+      <i [class]="isDark() ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
+      <span>{{ isDark() ? 'Modo claro' : 'Modo oscuro' }}</span>
+    </button>
+    <button type="button" class="hs-row" (click)="loggedOut.emit()">
+      <i class="pi pi-sign-out" aria-hidden="true"></i>
+      <span>Cerrar sesión</span>
+      @if (userName(); as name) {
+        <small>{{ name }}</small>
+      }
+    </button>
   </div>
 </aside>

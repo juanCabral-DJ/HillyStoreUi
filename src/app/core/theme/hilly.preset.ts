@@ -2,68 +2,69 @@ import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
 /**
- * Tema de HillyStore: rosa y blanco sobre el preset Aura de PrimeNG.
- * - Claro: botones en rosa 600 con texto blanco.
- * - Oscuro: botones en rosa 400 con texto oscuro (mantiene el contraste).
+ * Tema de HillyStore con los colores del logo: negro, blanco y rosa #fdc5c7.
+ * - Claro: botones negros con texto blanco.
+ * - Oscuro: botones rosa con texto negro.
+ * El rosa es muy claro para escribir con él o poner blanco encima: siempre lleva texto negro.
  */
 export const HillyPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '#fff0f6',
-      100: '#ffdcea',
-      200: '#ffc2da',
-      300: '#ffa6cb',
-      400: '#ff8fbe',
-      500: '#e0498a',
-      600: '#c72a6a',
-      700: '#a82058',
-      800: '#861a47',
-      900: '#641335',
-      950: '#450d24',
+      50: '#fff0f0',
+      100: '#ffe3e4',
+      200: '#fdd9da',
+      300: '#fdc5c7',
+      400: '#f4a3a8',
+      500: '#e07f87',
+      600: '#b9545f',
+      700: '#94404a',
+      800: '#6f3038',
+      900: '#4b2026',
+      950: '#2b2123',
     },
     colorScheme: {
       light: {
         primary: {
-          color: '{primary.600}',
+          color: '#0b0b0c',
           contrastColor: '#ffffff',
-          hoverColor: '{primary.700}',
-          activeColor: '{primary.800}',
+          hoverColor: '{surface.700}',
+          activeColor: '{surface.600}',
         },
         surface: {
           0: '#ffffff',
-          50: '#fdf7fa',
-          100: '#fdeef4',
-          200: '#f0c9da',
-          300: '#e0aec5',
-          400: '#a8909c',
-          500: '#6b5560',
-          600: '#54424b',
-          700: '#3f313a',
-          800: '#33242d',
-          900: '#2a1620',
-          950: '#1d0f16',
+          50: '#faf7f7',
+          100: '#f4f1f1',
+          200: '#e9dede',
+          300: '#d3c4c6',
+          400: '#a99c9e',
+          500: '#7d7173',
+          600: '#574f51',
+          700: '#3d3335',
+          800: '#272022',
+          900: '#0b0b0c',
+          950: '#0b0b0c',
         },
       },
       dark: {
         primary: {
-          color: '{primary.400}',
-          contrastColor: '{surface.950}',
-          hoverColor: '{primary.300}',
-          activeColor: '{primary.200}',
+          color: '{primary.300}',
+          contrastColor: '#0b0b0c',
+          hoverColor: '{primary.200}',
+          activeColor: '{primary.100}',
         },
         surface: {
           0: '#ffffff',
-          50: '#fbeff5',
-          100: '#f1dde8',
-          200: '#d9c3d0',
-          300: '#b99fae',
-          400: '#8f7686',
-          500: '#6b5460',
-          600: '#4a3243',
-          700: '#3a2735',
-          800: '#2e1f2a',
-          900: '#251821',
-          950: '#17101a',
+          50: '#fbf3f3',
+          100: '#efe3e4',
+          200: '#e0d3d5',
+          300: '#cbbfc1',
+          400: '#a99c9e',
+          500: '#85777a',
+          600: '#57494c',
+          700: '#3d3335',
+          800: '#272022',
+          900: '#171314',
+          950: '#0e0b0c',
         },
       },
     },
@@ -71,16 +72,8 @@ export const HillyPreset = definePreset(Aura, {
   components: {
     drawer: {
       colorScheme: {
-        light: {
-          root: {
-            background: '{surface.0}', // Blanco sólido
-          },
-        },
-        dark: {
-          root: {
-            background: '{surface.900}', // Sólido oscuro (#251821)
-          },
-        },
+        light: { root: { background: '{surface.0}' } },
+        dark: { root: { background: '{surface.900}' } },
       },
     },
   },

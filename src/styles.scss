@@ -3,23 +3,37 @@
    ========================================================== */
 @use 'tailwindcss';
 @use 'primeicons/primeicons.css';
-@use '@fontsource-variable/inter/wght.css';
+@use '@fontsource-variable/figtree/wght.css' as figtree;
+@use '@fontsource-variable/gabarito/wght.css' as gabarito;
+@use '@fontsource-variable/inter/wght.css' as inter;
 
 /* ==========================================================
-   Tokens de la tienda. El rosa de marca es siempre --p-primary-color con
-   --p-primary-contrast-color encima: ambos cambian solos en modo oscuro.
+   Colores y letras de la tienda y del panel, tomados del logo.
+   Los componentes usan siempre estas variables; cambian solas en modo oscuro.
+   Para botones: --p-primary-color con --p-primary-contrast-color encima.
    ========================================================== */
 :root {
-  /* Títulos de la tienda: serif del sistema, sin descargar otra fuente */
-  --hs-font-display: Georgia, 'Noto Serif', 'Times New Roman', serif;
-  --hs-surface: var(--p-surface-0);
-  --hs-surface-muted: var(--p-surface-50);
-  --hs-border: var(--p-surface-200);
-  --hs-border-strong: var(--p-surface-300);
-  --hs-text: var(--p-surface-900);
-  --hs-text-soft: var(--p-surface-600);
-  --hs-text-muted: var(--p-surface-600);
-  --hs-primary-soft: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
+  --hs-font: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hs-font-display: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
+  --hs-radius: 0.625rem;
+
+  /* Marca: iguales en claro y oscuro. Sobre el rosa, siempre texto negro. */
+  --hs-pink: #fdc5c7;
+  --hs-pink-strong: #f4a3a8;
+  --hs-on-pink: #0b0b0c;
+
+  --hs-page: #faf7f7; // fondo de las franjas y del panel
+  --hs-surface: #ffffff;
+  --hs-surface-muted: #f4f1f1;
+  --hs-pale: #fff0f0; // rosa muy suave
+  --hs-deep: #0b0b0c; // pie de la tienda
+  --hs-on-deep: #f3dfe0;
+  --hs-border: #e9dede;
+  --hs-border-strong: #928587;
+  --hs-text: #0b0b0c;
+  --hs-text-soft: #574f51;
+  --hs-text-muted: #574f51;
+  --hs-primary-soft: var(--hs-pale);
   --hs-danger: #b91c1c;
   --hs-danger-soft: #fef2f2;
   --hs-danger-line: #fecaca;
@@ -36,25 +50,35 @@
   --hs-wa-ink: #052e16;
 }
 
+/* El panel usa otra letra. Va en body porque las ventanas de PrimeNG se pintan fuera del panel. */
+body:has(app-admin-shell, app-admin-login) {
+  --hs-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hs-font-display: var(--hs-font);
+}
+
 html.app-dark {
-  --hs-surface: #1f151e;
-  --hs-surface-muted: #291a27;
-  --hs-border: rgba(255, 255, 255, 0.1);
-  --hs-border-strong: rgba(255, 255, 255, 0.22);
-  --hs-text: var(--p-surface-50);
-  --hs-text-soft: var(--p-surface-200);
-  --hs-text-muted: var(--p-surface-300);
-  --hs-danger: #fca5a5;
-  --hs-danger-soft: rgba(239, 68, 68, 0.15);
-  --hs-danger-line: rgba(239, 68, 68, 0.4);
-  --hs-warn: #fcd34d;
-  --hs-warn-soft: rgba(245, 158, 11, 0.12);
-  --hs-warn-line: rgba(245, 158, 11, 0.35);
-  --hs-success: #86efac;
-  --hs-success-soft: rgba(34, 197, 94, 0.15);
-  --hs-success-line: rgba(34, 197, 94, 0.4);
-  --hs-link: #93c5fd;
-  --hs-link-soft: rgba(59, 130, 246, 0.15);
+  color-scheme: dark;
+  --hs-page: #0e0b0c;
+  --hs-surface: #171314;
+  --hs-surface-muted: #272022;
+  --hs-pale: #2b2123;
+  --hs-deep: #251e20;
+  --hs-border: #3d3335;
+  --hs-border-strong: #85777a;
+  --hs-text: #fbf3f3;
+  --hs-text-soft: #cbbfc1;
+  --hs-text-muted: #cbbfc1;
+  --hs-danger: #ffabab;
+  --hs-danger-soft: #371b1d;
+  --hs-danger-line: #6b3034;
+  --hs-warn: #f6d27f;
+  --hs-warn-soft: #2f2510;
+  --hs-warn-line: #5f4a1a;
+  --hs-success: #8fe3ad;
+  --hs-success-soft: #12291b;
+  --hs-success-line: #28573a;
+  --hs-link: #a5c5ff;
+  --hs-link-soft: #182742;
 }
 
 *,
@@ -65,14 +89,6 @@ html.app-dark {
 
 html {
   scroll-behavior: smooth;
-  font-family:
-    'Inter Variable',
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -82,16 +98,16 @@ body {
   margin: 0;
   overflow-x: clip;
   min-height: 100dvh;
-  background-color: var(--p-surface-0, #ffffff);
-  color: var(--p-surface-900, #2a1620);
+  font-family: var(--hs-font);
+  background-color: #ffffff;
+  color: var(--hs-text);
   transition:
     background-color 0.25s ease,
     color 0.25s ease;
 }
 
 html.app-dark body {
-  background-color: var(--p-surface-950, #17101a);
-  color: var(--p-surface-50, #fbeff5);
+  background-color: var(--hs-page);
 }
 
 a {
@@ -100,7 +116,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--p-primary-color);
+  outline: 3px solid var(--hs-text);
   outline-offset: 2px;
 }
 
@@ -131,7 +147,7 @@ a {
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -145,7 +161,7 @@ a {
   }
 }
 
-/* Botón redondeado de marca para estados vacíos y avisos */
+/* Botón de marca para estados vacíos y avisos */
 .hs-pill-btn {
   display: inline-flex;
   align-items: center;
@@ -154,7 +170,7 @@ a {
   min-height: 2.75rem;
   padding: 0 1.4rem;
   border: 1px solid var(--p-primary-color);
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -174,10 +190,10 @@ a {
   font-size: 0.75rem;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.94);
-  color: #3f313a;
+  color: #0b0b0c;
 
   &--stock {
-    color: #065f46;
+    color: #166534;
   }
 }
 

@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { getApiErrorMessage } from '../../../../core/api';
 import { AuthService } from '../../../../core/auth';
 import { SeoService } from '../../../../core/seo';
+import { ThemeService } from '../../../../core/theme';
 import { AuthLoginRequest } from '../../../../shared/contracts';
 import { LoginCardComponent } from './ui/login-card.component';
 
@@ -15,6 +16,8 @@ import { LoginCardComponent } from './ui/login-card.component';
       [loading]="isLoading()"
       [sessionExpired]="sessionExpired()"
       [error]="errorMessage()"
+      [isDark]="theme.isDark()"
+      (themeToggled)="theme.toggle()"
       (login)="login($event)"
     />
   `,
@@ -23,6 +26,7 @@ export class AdminLoginComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  protected readonly theme = inject(ThemeService);
   private readonly seo = inject(SeoService);
 
   readonly isLoading = signal<boolean>(false);

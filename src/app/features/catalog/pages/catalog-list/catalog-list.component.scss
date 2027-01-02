@@ -1,27 +1,10 @@
 :host {
   display: block;
-  --hs-cat-bg: var(--p-surface-50, #fdf7fa);
-  --hs-card-bg: var(--p-surface-0, #ffffff);
-  --hs-card-border: var(--p-surface-200, #f3e8ee);
-  --hs-text-title: var(--p-surface-900, #2a1620);
-  --hs-text-muted: var(--p-surface-600, #725e69);
-  --hs-chip-bg: var(--p-surface-100, #f8eff3);
-  --hs-chip-border: var(--p-surface-200, #f3e8ee);
-}
-
-:host-context(html.app-dark) {
-  --hs-cat-bg: #160f15;
-  --hs-card-bg: #1f151e;
-  --hs-card-border: rgba(255, 255, 255, 0.08);
-  --hs-text-title: var(--p-surface-50, #fbeff5);
-  --hs-text-muted: rgba(255, 255, 255, 0.65);
-  --hs-chip-bg: #291a27;
-  --hs-chip-border: rgba(255, 255, 255, 0.1);
 }
 
 .hs-catalog-hero {
   padding: 1.25rem 0 1rem;
-  background: linear-gradient(180deg, var(--hs-cat-bg) 0%, transparent 100%);
+  background: linear-gradient(180deg, var(--hs-page) 0%, transparent 100%);
   text-align: center;
 
   @media (min-width: 768px) {
@@ -41,7 +24,7 @@
     font-family: var(--hs-font-display);
     font-size: clamp(1.65rem, 3.5vw, 2.5rem);
     font-weight: 800;
-    color: var(--hs-text-title);
+    color: var(--hs-text);
     margin: 0;
   }
 
@@ -88,6 +71,8 @@
   font-size: 0.875rem;
   font-weight: 700;
   min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 

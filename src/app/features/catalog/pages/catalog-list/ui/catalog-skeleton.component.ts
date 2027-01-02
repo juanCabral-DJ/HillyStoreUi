@@ -19,9 +19,9 @@ import { Skeleton } from 'primeng/skeleton';
     :host {
       display: block;
       padding: 0.75rem;
-      border: 1px solid var(--hs-card-border);
+      border: 1px solid var(--hs-border);
       border-radius: 1.25rem;
-      background: var(--hs-card-bg);
+      background: var(--hs-surface);
     }
     .body {
       display: flex;

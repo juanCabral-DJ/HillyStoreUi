@@ -1,26 +1,11 @@
 :host {
   display: block;
-  --hs-bg: var(--p-surface-50, #fdf7fa);
-  --hs-color: var(--p-surface-900, #2a1620);
-  --hs-card-bg: var(--p-surface-0, #fff);
-  --hs-card-border: var(--p-surface-200, #f0c9da);
-  --hs-text-muted: var(--p-surface-600, #54424b);
-  --hs-badge-color: var(--p-primary-color);
-}
-
-:host-context(html.app-dark) {
-  --hs-bg: #160f15;
-  --hs-color: #fff;
-  --hs-card-bg: #1f151e;
-  --hs-card-border: rgba(255, 255, 255, 0.08);
-  --hs-text-muted: rgba(255, 255, 255, 0.65);
-  --hs-badge-color: #ff8fbe;
 }
 
 .hs-shein-steps {
   padding: clamp(2.5rem, 7vw, 4.5rem) 0;
-  background-color: var(--hs-bg);
-  color: var(--hs-color);
+  background-color: var(--hs-page);
+  color: var(--hs-text);
   transition:
     background-color 0.25s ease,
     color 0.25s ease;
@@ -56,9 +41,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--hs-card-border);
+  border: 1px solid var(--hs-border);
   border-radius: 1.25rem;
-  background-color: var(--hs-card-bg);
+  background-color: var(--hs-surface);
 
   @media (min-width: 640px) {
     display: grid;
@@ -80,7 +65,7 @@
   padding: 0.9rem 1rem;
 
   & + & {
-    border-top: 1px solid var(--hs-card-border);
+    border-top: 1px solid var(--hs-border);
   }
 
   &__top {
@@ -93,7 +78,7 @@
     font-size: 1.5rem;
     line-height: 1.2;
     font-weight: 900;
-    color: var(--hs-badge-color);
+    color: var(--hs-text);
   }
 
   &__icon {
@@ -120,11 +105,11 @@
     flex-direction: column;
     padding: 1.5rem;
     border-radius: 1.25rem;
-    background-color: var(--hs-card-bg);
+    background-color: var(--hs-surface);
 
     &,
     & + & {
-      border: 1px solid var(--hs-card-border);
+      border: 1px solid var(--hs-border);
     }
 
     .hs-step-card__top {
@@ -194,7 +179,7 @@
     flex-shrink: 0;
     margin-top: 0.15rem;
     font-size: 1.25rem;
-    color: var(--hs-badge-color);
+    color: var(--hs-text);
   }
 
   &__link {
@@ -205,7 +190,7 @@
     font: inherit;
     font-size: 0.9rem;
     font-weight: 700;
-    color: var(--hs-badge-color);
+    color: var(--hs-text);
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;

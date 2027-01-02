@@ -1,13 +1,21 @@
 <div class="hs-admin-layout">
-  <app-admin-sidebar [items]="nav" [open]="menuOpen()" (closed)="menuOpen.set(false)" />
+  <app-admin-sidebar
+    [groups]="nav"
+    [url]="url()"
+    [userName]="userName()"
+    [isDark]="theme.isDark()"
+    [open]="menuOpen()"
+    (closed)="menuOpen.set(false)"
+    (themeToggled)="theme.toggle()"
+    (loggedOut)="auth.logout()"
+  />
 
   <div class="hs-admin-body">
     <app-admin-topbar
-      [userName]="userName()"
+      [menuOpen]="menuOpen()"
       [isDark]="theme.isDark()"
       (menuToggled)="menuOpen.set(!menuOpen())"
       (themeToggled)="theme.toggle()"
-      (loggedOut)="auth.logout()"
     />
 
     <main class="hs-admin-content">

@@ -1,27 +1,10 @@
 :host {
   display: block;
-  --hs-loc-bg: var(--p-surface-50, #fdf7fa);
-  --hs-card-bg: var(--p-surface-0, #ffffff);
-  --hs-card-border: var(--p-surface-200, #f3e8ee);
-  --hs-text-title: var(--p-surface-900, #2a1620);
-  --hs-text-muted: var(--p-surface-600, #725e69);
-  --hs-icon-bg: rgba(225, 29, 72, 0.08);
-  --hs-icon-color: var(--p-primary-color);
-}
-
-:host-context(html.app-dark) {
-  --hs-loc-bg: #160f15;
-  --hs-card-bg: #1f151e;
-  --hs-card-border: rgba(255, 255, 255, 0.08);
-  --hs-text-title: var(--p-surface-50, #fbeff5);
-  --hs-text-muted: rgba(255, 255, 255, 0.65);
-  --hs-icon-bg: rgba(225, 29, 72, 0.15);
-  --hs-icon-color: #fb7185;
 }
 
 .hs-location-section {
   padding: clamp(2.5rem, 7vw, 4.5rem) 0;
-  background-color: var(--hs-loc-bg);
+  background-color: var(--hs-page);
 }
 
 .hs-location-grid {
@@ -38,8 +21,8 @@
 .hs-location-info {
   display: flex;
   flex-direction: column;
-  background: var(--hs-card-bg);
-  border: 1px solid var(--hs-card-border);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-border);
   border-radius: 1.5rem;
   padding: 1.5rem 1.25rem;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
@@ -55,7 +38,7 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--p-primary-color);
-    background: var(--hs-icon-bg);
+    background: var(--hs-pale);
     padding: 0.35rem 0.85rem;
     border-radius: 9999px;
     margin-bottom: 0.75rem;
@@ -67,7 +50,7 @@
     font-weight: 800;
     line-height: 1.18;
     letter-spacing: -0.02em;
-    color: var(--hs-text-title);
+    color: var(--hs-text);
     margin: 0 0 0.5rem;
   }
 
@@ -90,7 +73,7 @@
   display: flex;
   gap: 0.85rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--hs-card-border);
+  border-bottom: 1px solid var(--hs-border);
 
   &:last-child {
     border-bottom: none;
@@ -104,8 +87,8 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 0.65rem;
-    background: var(--hs-icon-bg);
-    color: var(--hs-icon-color);
+    background: var(--hs-pale);
+    color: var(--hs-text);
     font-size: 1.1rem;
     flex-shrink: 0;
   }
@@ -118,7 +101,7 @@
 
     strong {
       font-size: 0.95rem;
-      color: var(--hs-text-title);
+      color: var(--hs-text);
     }
 
     span {
@@ -129,7 +112,7 @@
 
   &__note {
     font-size: 0.875rem;
-    color: var(--hs-icon-color);
+    color: var(--hs-text);
     font-weight: 600;
   }
 }
@@ -149,15 +132,15 @@
   font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: 9999px;
-  background: rgba(107, 114, 128, 0.12);
+  background: var(--hs-surface-muted);
   color: var(--hs-text-muted);
 
   &--open {
-    background: rgba(16, 185, 129, 0.12);
-    color: #059669;
+    background: var(--hs-success-soft);
+    color: var(--hs-success);
 
     .hs-status-dot {
-      background: #10b981;
+      background: currentColor;
     }
   }
 }
@@ -166,7 +149,7 @@
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 9999px;
-  background: #9ca3af;
+  background: currentColor;
 }
 
 .hs-social-links {
@@ -181,9 +164,9 @@
   gap: 0.35rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--hs-text-title);
-  background: var(--hs-loc-bg);
-  border: 1px solid var(--hs-card-border);
+  color: var(--hs-text);
+  background: var(--hs-page);
+  border: 1px solid var(--hs-border);
   min-height: 2.75rem;
   padding: 0.2rem 0.9rem;
   border-radius: 9999px;
@@ -191,7 +174,7 @@
 
   &:hover {
     color: var(--p-primary-color);
-    border-color: var(--p-primary-400, #fb7185);
+    border-color: var(--p-primary-color);
   }
 }
 
@@ -211,7 +194,7 @@
   font-size: 0.875rem;
   font-weight: 700;
   padding: 0.65rem 1.25rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   transition: transform 0.15s ease;
 
   &:hover {
@@ -229,7 +212,7 @@
   font-size: 0.875rem;
   font-weight: 700;
   padding: 0.65rem 1.25rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   cursor: pointer;
   transition: transform 0.15s ease;
 
@@ -250,7 +233,7 @@
   min-height: 16rem;
   border-radius: 1.5rem;
   overflow: hidden;
-  border: 1px solid var(--hs-card-border);
+  border: 1px solid var(--hs-border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
 }
 
@@ -284,13 +267,13 @@
   gap: 0.35rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--p-surface-900, #2a1620);
+  color: #0b0b0c;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(0, 0, 0, 0.08);
   min-height: 2.75rem;
   padding: 0.4rem 1rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: transform 0.15s ease;
 

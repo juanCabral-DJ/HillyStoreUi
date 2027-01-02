@@ -64,7 +64,7 @@ input[type='file'] {
   align-items: center;
   gap: 0.45rem;
   padding: 0.45rem 1rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   background: var(--p-primary-color);
   color: var(--p-primary-contrast-color);
   font-size: 0.875rem;
@@ -117,7 +117,7 @@ input[type='file'] {
   right: 0.25rem;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   background: rgba(0, 0, 0, 0.7);
   color: #ffffff;
   border: none;

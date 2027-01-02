@@ -4,8 +4,8 @@
   gap: 0.9rem;
   padding: 1.25rem;
   border-radius: 1.25rem;
-  background: var(--hs-chip-bg);
-  border: 1px solid var(--hs-det-card-border);
+  background: var(--hs-surface-muted);
+  border: 1px solid var(--hs-border);
   margin-bottom: 2rem;
 }
 
@@ -27,7 +27,7 @@
 
     strong {
       font-size: 0.875rem;
-      color: var(--hs-text-title);
+      color: var(--hs-text);
     }
 
     span {

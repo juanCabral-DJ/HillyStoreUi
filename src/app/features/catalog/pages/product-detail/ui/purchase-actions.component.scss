@@ -10,8 +10,8 @@
   padding: 0.9rem 1rem;
   border-radius: 0.85rem;
   font-size: 0.9rem;
-  background: var(--hs-chip-bg);
-  color: var(--hs-text-title);
+  background: var(--hs-surface-muted);
+  color: var(--hs-text);
 }
 
 .hs-btn-order-wa {
@@ -31,7 +31,7 @@
   font-size: 1rem;
   font-weight: 800;
   padding: 0.95rem 1.5rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
   transition: all 0.15s ease;
@@ -54,18 +54,18 @@
   gap: 0.45rem;
   width: 100%;
   background: transparent;
-  color: var(--hs-text-title);
-  border: 1.5px solid var(--hs-det-card-border);
+  color: var(--hs-text);
+  border: 1.5px solid var(--hs-border);
   font-size: 0.9rem;
   font-weight: 700;
   padding: 0.8rem 1.5rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   cursor: pointer;
   transition: all 0.15s;
 
   &:hover {
-    border-color: var(--p-primary-400, #fb7185);
-    background: var(--hs-chip-bg);
+    border-color: var(--p-primary-color);
+    background: var(--hs-surface-muted);
   }
 
   i {

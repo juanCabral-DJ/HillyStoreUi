@@ -10,8 +10,8 @@
   aspect-ratio: 4 / 5;
   border-radius: 1.5rem;
   overflow: hidden;
-  background: var(--hs-chip-bg);
-  border: 1px solid var(--hs-det-card-border);
+  background: var(--hs-surface-muted);
+  border: 1px solid var(--hs-border);
 
   &__img {
     width: 100%;
@@ -44,8 +44,8 @@
   height: 5.5rem;
   border-radius: 0.85rem;
   overflow: hidden;
-  border: 2px solid var(--hs-det-card-border);
-  background: var(--hs-chip-bg);
+  border: 2px solid var(--hs-border);
+  background: var(--hs-surface-muted);
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;

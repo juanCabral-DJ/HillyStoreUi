@@ -19,9 +19,9 @@
   padding: 0.5rem 2.75rem 0.5rem 2.2rem;
   border-radius: 9999px;
   font-size: 1rem; // menos de 16px hace zoom en iPhone
-  background: var(--hs-chip-bg);
-  border: 1px solid var(--hs-chip-border);
-  color: var(--hs-text-title);
+  background: var(--hs-surface-muted);
+  border: 1px solid var(--hs-border);
+  color: var(--hs-text);
 
   &::-webkit-search-cancel-button {
     display: none;

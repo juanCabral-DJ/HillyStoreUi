@@ -1,3 +1,4 @@
+export * from './categories';
 export * from './loadable';
 export * from './phone';
 export * from './price';

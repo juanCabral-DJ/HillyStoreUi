@@ -7,8 +7,8 @@
   margin-top: 3.5rem;
   padding: 1.75rem 1.25rem;
   border-radius: 1.25rem;
-  background: var(--hs-card-bg);
-  border: 1px dashed var(--p-primary-300, #f472b6);
+  background: var(--hs-surface);
+  border: 1px dashed var(--hs-pink-strong);
 
   @media (min-width: 768px) {
     flex-direction: row;
@@ -31,7 +31,7 @@
   &__title {
     font-size: 1.15rem;
     font-weight: 800;
-    color: var(--hs-text-title);
+    color: var(--hs-text);
     margin: 0.2rem 0 0.35rem;
   }
 
@@ -47,7 +47,7 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.65rem 1.15rem;
-    border-radius: 9999px;
+    border-radius: var(--hs-radius);
     background: var(--p-primary-color);
     color: var(--p-primary-contrast-color);
     font-size: 0.875rem;

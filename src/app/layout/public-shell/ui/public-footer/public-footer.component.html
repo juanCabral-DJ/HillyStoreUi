@@ -1,38 +1,32 @@
 <footer class="hs-footer">
   <div class="hs-container hs-footer__grid">
-    <!-- Columna 1: Marca y resumen -->
-    <div class="hs-footer__col text-2xl">
-      <a routerLink="/" class="hs-brand">
-        <span class="hs-brand__text">Hilly<span>Store</span></span>
+    <div>
+      <a routerLink="/" class="hs-footer__brand" aria-label="Hillystore, ir al inicio">
+        <hs-logo />
       </a>
-      <p class="hs-footer__desc">
-        Tu tienda en Baní para encargos de Shein ({{ settings().depositPercentage }}% de anticipo,
-        entrega en {{ deliveryDays() }}) y ropa en stock para mujeres y hombres.
+      <p class="hs-footer__text">
+        Ropa en Baní y encargos de Shein, en pesos. Encarga con el
+        {{ settings().depositPercentage }}% y llega en {{ deliveryDays() }}.
       </p>
     </div>
 
-    <!-- Columna 2: Navegación -->
-    <div class="hs-footer__col">
-      <h2 class="hs-footer__title">Explorar</h2>
-      <ul class="hs-footer__links">
-        <li><a routerLink="/pedidos-shein">Pedidos Shein</a></li>
-        <li><a routerLink="/catalogo">Catálogo en stock</a></li>
-        <li><a routerLink="/" fragment="como-pedir">Cómo pedir</a></li>
-        <li><a routerLink="/" fragment="preguntas-frecuentes">Preguntas frecuentes</a></li>
-      </ul>
-    </div>
+    <nav class="hs-footer__links" aria-label="Pie de página">
+      <a routerLink="/catalogo" [queryParams]="{ publico: 'Mujeres' }">Mujeres</a>
+      <a routerLink="/catalogo" [queryParams]="{ publico: 'Hombres' }">Hombres</a>
+      <a routerLink="/pedidos-shein">Encargar de Shein</a>
+      <a routerLink="/" fragment="como-pedir">Cómo pedir</a>
+      <a routerLink="/" fragment="preguntas-frecuentes">Preguntas frecuentes</a>
+    </nav>
 
-    <!-- Columna 3: Ubicación, horario y redes -->
-    <div class="hs-footer__col">
-      <h2 class="hs-footer__title">Visítanos</h2>
-      <p class="hs-footer__info">
+    <div>
+      <p class="hs-footer__text">
         <i class="pi pi-map-marker" aria-hidden="true"></i> {{ settings().address }}
       </p>
-      <p class="hs-footer__info">
+      <p class="hs-footer__text">
         <i class="pi pi-clock" aria-hidden="true"></i> Lunes a sábado:
         {{ hours() }}
       </p>
-      <p class="hs-footer__info">
+      <p class="hs-footer__text">
         <i class="pi pi-wallet" aria-hidden="true"></i> Pagos en efectivo o transferencia (RD$)
       </p>
 
@@ -43,7 +37,7 @@
               [href]="settings().instagramUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="hs-footer__social-pill"
+              class="hs-footer__social"
             >
               Instagram
             </a>
@@ -53,7 +47,7 @@
               [href]="settings().facebookUrl!"
               target="_blank"
               rel="noopener noreferrer"
-              class="hs-footer__social-pill"
+              class="hs-footer__social"
             >
               Facebook
             </a>
@@ -63,7 +57,7 @@
               [href]="settings().tikTokUrl!"
               target="_blank"
               rel="noopener noreferrer"
-              class="hs-footer__social-pill"
+              class="hs-footer__social"
             >
               TikTok
             </a>

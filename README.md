@@ -52,6 +52,13 @@ pages/<página>/
 - Los componentes de `ui/` usan `ChangeDetectionStrategy.OnPush`.
 - El store de una página va en sus `providers`: se crea al entrar y se descarta al salir.
 
+## Diseño
+
+- Los colores y las letras están en `src/styles.scss` (variables `--hs-*`) y `core/theme/hilly.preset.ts`.
+  Los componentes usan esas variables y no escriben colores propios: así el modo oscuro sale solo.
+- El rosa del logo (`--hs-pink`) lleva siempre texto negro encima (`--hs-on-pink`).
+- El logo es `public/images/logo.svg` y se pone con `<hs-logo />`.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

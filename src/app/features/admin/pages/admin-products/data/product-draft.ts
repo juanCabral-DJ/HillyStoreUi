@@ -6,6 +6,7 @@ import {
   ProductImageDto,
   UpsertProductSizeInput,
 } from '../../../../../shared/contracts';
+import { fitsAudience } from '../../../../../shared/utils';
 import { EMPTY_PHOTOS, PhotoChanges } from './product-photos';
 
 // Límites del backend
@@ -76,7 +77,7 @@ export function categoriesFor(
   saved: SavedProduct | null,
 ): CategoryDto[] {
   const currentId = saved?.audience === audience ? saved.categoryId : null;
-  return categories.filter((c) => !c.audience || c.audience === audience || c.id === currentId);
+  return categories.filter((c) => fitsAudience(c, audience) || c.id === currentId);
 }
 
 export function categoryUsesSizes(id: number | null, categories: readonly CategoryDto[]): boolean {

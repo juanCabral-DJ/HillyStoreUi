@@ -1,16 +1,5 @@
 :host {
   display: block;
-  --hs-cat-bg: var(--p-surface-0, #ffffff);
-  --hs-cat-border: var(--p-surface-200, #f3e8ee);
-  --hs-text-title: var(--p-surface-900, #2a1620);
-  --hs-text-muted: var(--p-surface-600, #725e69);
-}
-
-:host-context(html.app-dark) {
-  --hs-cat-bg: var(--p-surface-900, #24141f);
-  --hs-cat-border: var(--p-surface-800, #36202e);
-  --hs-text-title: var(--p-surface-50, #fbeff5);
-  --hs-text-muted: var(--p-surface-300);
 }
 
 .hs-categories-section {
@@ -48,7 +37,7 @@
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.02em;
-    color: var(--hs-text-title);
+    color: var(--hs-text);
     margin: 0 0 0.5rem;
   }
 
@@ -67,14 +56,14 @@
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--p-primary-color);
-  background: var(--hs-cat-bg);
-  border: 1px solid var(--hs-cat-border);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-border);
   padding: 0.65rem 1.25rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: var(--p-primary-500, var(--p-primary-color));
+    border-color: var(--p-primary-color);
     color: var(--p-primary-color);
     transform: translateX(3px);
   }
@@ -124,8 +113,8 @@
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
-  background: var(--hs-cat-bg);
-  border: 1px dashed var(--hs-cat-border);
+  background: var(--hs-surface);
+  border: 1px dashed var(--hs-border);
   border-radius: 1.5rem;
 
   p {
@@ -145,7 +134,7 @@
   overflow: hidden;
   text-decoration: none;
   color: #ffffff;
-  border: 1px solid var(--hs-cat-border);
+  border: 1px solid var(--hs-border);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
   transition:
     transform 0.25s ease,
@@ -168,8 +157,9 @@
     }
 
     .hs-cat-card__cta {
-      background: var(--p-primary-color);
-      border-color: var(--p-primary-color);
+      background: var(--hs-pink);
+      border-color: var(--hs-pink);
+      color: var(--hs-on-pink);
 
       i {
         transform: translateX(4px);
@@ -198,7 +188,7 @@
       180deg,
       rgba(0, 0, 0, 0.05) 0%,
       rgba(0, 0, 0, 0.3) 45%,
-      rgba(15, 7, 12, 0.92) 100%
+      rgba(11, 11, 12, 0.92) 100%
     );
   }
 

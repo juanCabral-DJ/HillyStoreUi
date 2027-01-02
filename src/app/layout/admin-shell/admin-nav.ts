@@ -1,10 +1,22 @@
-import { AdminNavItem } from '../interface/navitem.interface';
+import { AdminNavGroup } from '../interface/navitem.interface';
 
-/** Páginas del menú del panel */
-export const ADMIN_NAV: AdminNavItem[] = [
-  { label: 'Prendas y Stock', icon: 'pi pi-tag', routerLink: '/admin/productos' },
-  { label: 'Categorías', icon: 'pi pi-folder', routerLink: '/admin/categorias' },
-  { label: 'Ajustes de Tienda', icon: 'pi pi-cog', routerLink: '/admin/ajustes' },
-  { label: 'Preguntas Frecuentes', icon: 'pi pi-question-circle', routerLink: '/admin/faqs' },
-  { label: 'Contraseña', icon: 'pi pi-lock', routerLink: '/admin/contrasena' },
+/** Menú del panel. Solo lleva a pantallas que ya existen. */
+export const ADMIN_NAV: AdminNavGroup[] = [
+  {
+    label: 'Inventario',
+    icon: 'pi pi-tag',
+    items: [
+      { label: 'Prendas y existencias', routerLink: '/admin/productos' },
+      { label: 'Categorías', routerLink: '/admin/categorias' },
+    ],
+  },
+  {
+    label: 'Configuración',
+    icon: 'pi pi-cog',
+    items: [
+      { label: 'Ajustes de la tienda', routerLink: '/admin/ajustes' },
+      { label: 'Preguntas frecuentes', routerLink: '/admin/faqs' },
+      { label: 'Contraseña', routerLink: '/admin/contrasena' },
+    ],
+  },
 ];

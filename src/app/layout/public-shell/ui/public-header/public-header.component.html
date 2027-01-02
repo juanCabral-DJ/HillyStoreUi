@@ -1,77 +1,111 @@
 <header class="hs-header">
   <div class="hs-container hs-header__inner">
-    <!-- Marca / Logo -->
-    <a routerLink="/" class="hs-brand" aria-label="HillyStore, ir al inicio">
-      <span class="hs-brand__text">Hilly<span>Store</span></span>
+    <button
+      type="button"
+      class="hs-icon-btn hs-menu-btn"
+      (click)="menuOpen.set(true)"
+      aria-label="Abrir menú"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="menuOpen()"
+    >
+      <i class="pi pi-bars" aria-hidden="true"></i>
+    </button>
+
+    <a routerLink="/" class="hs-brand" aria-label="Hillystore, ir al inicio">
+      <hs-logo />
     </a>
 
-    <!-- Navegación de escritorio -->
-    <nav class="hs-nav-desktop" aria-label="Navegación principal">
-      @for (item of navItems; track item.label) {
+    <nav class="hs-nav" aria-label="Principal">
+      @for (audience of audiences(); track audience.name) {
         <a
-          [routerLink]="item.routerLink"
-          [fragment]="item.fragment"
-          routerLinkActive="hs-nav-link--active"
-          [routerLinkActiveOptions]="item.fragment ? fragmentMatch : pageMatch"
+          class="hs-nav__link"
+          routerLink="/catalogo"
+          [queryParams]="{ publico: audience.name }"
+          routerLinkActive="hs-nav__link--active"
+          [routerLinkActiveOptions]="audienceMatch"
           ariaCurrentWhenActive="page"
-          class="hs-nav-link"
-          [class.hs-nav-link--priority]="item.priority"
+          >{{ audience.name }}</a
         >
-          {{ item.label }}
-          @if (item.priority) {
-            <span class="hs-priority-pill">Encargos</span>
-          }
-        </a>
       }
+      <a
+        class="hs-nav__link"
+        routerLink="/pedidos-shein"
+        routerLinkActive="hs-nav__link--active"
+        ariaCurrentWhenActive="page"
+        >Encargar de Shein</a
+      >
     </nav>
 
-    <!-- Acciones derechas: Tema claro/oscuro + Botón menú móvil -->
-    <div class="hs-header__actions">
-      <button
-        type="button"
-        class="hs-icon-btn"
-        (click)="themeToggled.emit()"
-        [attr.aria-label]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-        [title]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
-      >
-        <i [class]="isDark() ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
-      </button>
+    @if (showSearch()) {
+      <app-store-search class="hs-header__search" (searched)="searched.emit($event)" />
+    }
 
-      <button
-        type="button"
-        class="hs-icon-btn hs-mobile-trigger"
-        (click)="drawerVisible.set(true)"
-        aria-label="Abrir menú de navegación"
-        aria-haspopup="dialog"
-        [attr.aria-expanded]="drawerVisible()"
-      >
-        <i class="pi pi-bars" aria-hidden="true"></i>
-      </button>
-    </div>
+    <button
+      type="button"
+      class="hs-icon-btn hs-theme-btn"
+      (click)="themeToggled.emit()"
+      [attr.aria-label]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      [title]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+    >
+      <i [class]="isDark() ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true"></i>
+    </button>
   </div>
 </header>
 
-<!-- Panel lateral para celular (PrimeNG Drawer) -->
-<p-drawer
-  [(visible)]="drawerVisible"
-  position="right"
-  header="HillyStore"
-  styleClass="hs-mobile-drawer border-none!"
->
-  <nav class="hs-nav-mobile" aria-label="Menú móvil">
-    @for (item of navItems; track item.label) {
-      <a
-        [routerLink]="item.routerLink"
-        [fragment]="item.fragment"
-        (click)="drawerVisible.set(false)"
-        class="hs-nav-mobile__link"
-        [class.hs-nav-mobile__link--priority]="item.priority"
-      >
-        <span>{{ item.label }}</span>
-        @if (item.priority) {
-          <span class="hs-priority-pill">{{ depositPercentage() }}% anticipo</span>
-        }
-      </a>
+<!-- En el teléfono el buscador va debajo y no se queda fijo, para no tapar las prendas -->
+@if (showSearch()) {
+  <div class="hs-container hs-phone-search">
+    <app-store-search (searched)="searched.emit($event)" />
+  </div>
+}
+
+<!-- Menú del teléfono -->
+<p-drawer [(visible)]="menuOpen" position="left" styleClass="hs-store-menu border-none!">
+  <ng-template #header>
+    <hs-logo class="hs-menu-logo" />
+  </ng-template>
+
+  <nav class="hs-menu" aria-label="Menú">
+    @for (audience of audiences(); track audience.name) {
+      <details class="hs-menu__group" name="publico" [open]="$first">
+        <summary class="hs-menu__row">
+          {{ audience.name }}
+          <i class="pi pi-chevron-down" aria-hidden="true"></i>
+        </summary>
+        <ul>
+          @for (category of audience.categories; track category.id) {
+            <li>
+              <a
+                routerLink="/catalogo"
+                [queryParams]="{ publico: audience.name, categoria: category.slug }"
+                (click)="menuOpen.set(false)"
+                >{{ category.name }}</a
+              >
+            </li>
+          }
+          <li>
+            <a
+              routerLink="/catalogo"
+              [queryParams]="{ publico: audience.name }"
+              (click)="menuOpen.set(false)"
+              >Ver todo</a
+            >
+          </li>
+        </ul>
+      </details>
     }
+    <a class="hs-menu__row" routerLink="/pedidos-shein" (click)="menuOpen.set(false)"
+      >Encargar de Shein</a
+    >
+    <a class="hs-menu__row" routerLink="/" fragment="visitanos" (click)="menuOpen.set(false)"
+      >Dónde estamos</a
+    >
+    <a
+      class="hs-menu__row"
+      routerLink="/"
+      fragment="preguntas-frecuentes"
+      (click)="menuOpen.set(false)"
+      >Preguntas frecuentes</a
+    >
   </nav>
 </p-drawer>

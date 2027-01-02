@@ -1,12 +1,11 @@
-export interface NavItem {
+/** Un grupo desplegable del menú del panel */
+export interface AdminNavGroup {
   label: string;
-  routerLink: string;
-  fragment?: string;
-  priority?: boolean;
+  icon: string;
+  items: AdminNavItem[];
 }
 
 export interface AdminNavItem {
   label: string;
-  icon: string;
   routerLink: string;
 }

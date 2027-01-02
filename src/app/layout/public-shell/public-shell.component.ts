@@ -1,6 +1,7 @@
-import { Component, ElementRef, OnInit, inject, viewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { SettingsService, ThemeService, WhatsappService } from '../../core';
+import { Component, ElementRef, OnInit, computed, inject, viewChild } from '@angular/core';
+import { Router, RouterOutlet, isActive } from '@angular/router';
+import { ApiClient, SettingsService, ThemeService, WhatsappService } from '../../core';
+import { createLoadable } from '../../shared/utils';
 import { PublicFooterComponent } from './ui/public-footer/public-footer.component';
 import { PublicHeaderComponent } from './ui/public-header/public-header.component';
 import { WhatsappFabComponent } from './ui/whatsapp-fab/whatsapp-fab.component';
@@ -16,10 +17,29 @@ export class PublicShellComponent implements OnInit {
   protected readonly settings = inject(SettingsService);
   protected readonly theme = inject(ThemeService);
   protected readonly whatsapp = inject(WhatsappService);
+  private readonly api = inject(ApiClient);
+  private readonly router = inject(Router);
+
+  private readonly categoriesRequest = createLoadable(() => this.api.getCategories());
+  /** Para el menú. Si fallan, el menú sigue sirviendo con "Ver todo" */
+  protected readonly categories = computed(() => {
+    const state = this.categoriesRequest.state();
+    return state.status === 'ready' ? state.data : [];
+  });
+  protected readonly inCatalog = isActive('/catalogo', this.router, {
+    paths: 'exact',
+    queryParams: 'ignored',
+    fragment: 'ignored',
+    matrixParams: 'ignored',
+  });
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
 
   ngOnInit(): void {
     this.settings.load().subscribe();
+  }
+
+  protected search(text: string): void {
+    void this.router.navigate(['/catalogo'], { queryParams: { buscar: text } });
   }
 
   /** Con <base href="/"> un ancla normal navegaría al inicio */

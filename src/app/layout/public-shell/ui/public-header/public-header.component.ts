@@ -1,42 +1,43 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { DrawerModule } from 'primeng/drawer';
-import { NavItem } from '../../../interface/navitem.interface';
+import { Audience, CategoryDto } from '../../../../shared/contracts';
+import { LogoComponent } from '../../../../shared/ui/logo.component';
+import { fitsAudience } from '../../../../shared/utils';
+import { StoreSearchComponent } from '../store-search.component';
 
-const PAGE_MATCH: IsActiveMatchOptions = {
-  paths: 'subset',
-  queryParams: 'ignored',
-  fragment: 'ignored',
-  matrixParams: 'ignored',
-};
+const AUDIENCES: readonly Audience[] = ['Mujeres', 'Hombres'];
 
-/** Cabecera de la tienda: logo, menú y tema. */
+/** Cabecera de la tienda: logo, menú, buscador y tema. */
 @Component({
   selector: 'app-public-header',
-  imports: [RouterLink, RouterLinkActive, DrawerModule],
+  imports: [RouterLink, RouterLinkActive, DrawerModule, LogoComponent, StoreSearchComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './public-header.component.html',
   styleUrl: './public-header.component.scss',
 })
 export class PublicHeaderComponent {
   readonly isDark = input.required<boolean>();
-  readonly depositPercentage = input.required<number>();
+  readonly categories = input<readonly CategoryDto[]>([]);
+  /** El catálogo ya tiene su propio buscador */
+  readonly showSearch = input(true);
   readonly themeToggled = output<void>();
+  readonly searched = output<string>();
 
-  protected readonly drawerVisible = signal(false);
+  protected readonly menuOpen = signal(false);
 
-  protected readonly pageMatch = PAGE_MATCH;
-  /** Los enlaces a secciones del inicio solo se marcan si coincide el ancla */
-  protected readonly fragmentMatch: IsActiveMatchOptions = {
-    ...PAGE_MATCH,
+  protected readonly audiences = computed(() =>
+    AUDIENCES.map((name) => ({
+      name,
+      categories: this.categories().filter((c) => fitsAudience(c, name)),
+    })),
+  );
+
+  /** "Mujeres" sigue marcado al elegir una categoría o pasar de página */
+  protected readonly audienceMatch: IsActiveMatchOptions = {
     paths: 'exact',
-    fragment: 'exact',
+    queryParams: 'subset',
+    fragment: 'ignored',
+    matrixParams: 'ignored',
   };
-
-  protected readonly navItems: NavItem[] = [
-    { label: 'Pedidos Shein', routerLink: '/pedidos-shein', priority: true },
-    { label: 'Catálogo', routerLink: '/catalogo' },
-    { label: 'Cómo pedir', routerLink: '/', fragment: 'como-pedir' },
-    { label: 'Contacto', routerLink: '/', fragment: 'visitanos' },
-  ];
 }

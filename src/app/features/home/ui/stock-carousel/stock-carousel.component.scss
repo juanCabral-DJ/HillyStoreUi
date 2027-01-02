@@ -1,20 +1,5 @@
 :host {
   display: block;
-  --hs-card-bg: var(--p-surface-0, #ffffff);
-  --hs-card-border: var(--p-surface-200, #f3e8ee);
-  --hs-text-title: var(--p-surface-900, #2a1620);
-  --hs-text-muted: var(--p-surface-600, #725e69);
-  --hs-chip-bg: var(--p-surface-100, #f8eff3);
-  --hs-chip-border: var(--p-surface-200, #f3e8ee);
-}
-
-:host-context(html.app-dark) {
-  --hs-card-bg: var(--p-surface-900, #24141f);
-  --hs-card-border: var(--p-surface-800, #36202e);
-  --hs-text-title: var(--p-surface-50, #fbeff5);
-  --hs-text-muted: var(--p-surface-300);
-  --hs-chip-bg: var(--p-surface-800, #36202e);
-  --hs-chip-border: var(--p-surface-700, #4f3343);
 }
 
 .hs-stock-section {
@@ -45,7 +30,7 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--p-primary-color);
-    background: rgba(225, 29, 72, 0.08);
+    background: var(--hs-pale);
     padding: 0.35rem 0.85rem;
     border-radius: 9999px;
     margin-bottom: 0.65rem;
@@ -57,7 +42,7 @@
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.02em;
-    color: var(--hs-text-title);
+    color: var(--hs-text);
     margin: 0 0 0.5rem;
   }
 
@@ -76,14 +61,14 @@
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--p-primary-color);
-  background: var(--hs-card-bg);
-  border: 1px solid var(--hs-card-border);
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-border);
   padding: 0.65rem 1.25rem;
-  border-radius: 9999px;
+  border-radius: var(--hs-radius);
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: var(--p-primary-500, var(--p-primary-color));
+    border-color: var(--p-primary-color);
     color: var(--p-primary-color);
     transform: translateX(3px);
   }
@@ -97,9 +82,9 @@
 }
 
 .hs-product-skeleton {
-  background: var(--hs-card-bg);
+  background: var(--hs-surface);
   border-radius: 1.25rem;
-  border: 1px solid var(--hs-card-border);
+  border: 1px solid var(--hs-border);
   padding: 0.75rem;
 
   &__body {
@@ -120,10 +105,10 @@
   display: none; // en táctil se desliza con el dedo
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid var(--hs-card-border);
-  border-radius: 9999px;
-  background: var(--hs-card-bg);
-  color: var(--hs-text-title);
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius);
+  background: var(--hs-surface);
+  color: var(--hs-text);
   cursor: pointer;
 
   &:hover {

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { apiError } from '../../../../../testing/fixtures';
+import { apiError, stubBrowserApis } from '../../../../../testing/fixtures';
 import { AuthService } from '../../../../core/auth';
 import { AdminLoginComponent } from './admin-login.component';
 
@@ -10,6 +10,7 @@ describe('AdminLoginComponent', () => {
   const credentials = { email: 'ana@test.com', password: 'clave-123' };
 
   function create(params: Record<string, string> = {}) {
+    stubBrowserApis();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
